@@ -30,9 +30,9 @@ discovery reliability fixes. Upstream main at `8a322717` is already `0.15.0`;
 it is a different compatibility target, not the installed paired runtime.
 
 **Platform status:** Windows, macOS, and Linux are supported targets, and
-the workflows run on all three. [Validation](#validation) records real
-RStudio workflows on macOS and installation checks on Windows; Linux has CI
-coverage only. `install.sh` is used on macOS/Linux and `install.ps1` on Windows;
+CI covers all three. [Validation](#validation) keeps historical records
+(through v0.6.0) of real RStudio workflows on macOS and installation checks
+on Windows; Linux has CI coverage only. `install.sh` is used on macOS/Linux and `install.ps1` on Windows;
 both configure a persistent platform-native `clauder-mcp` entry and share the
 same fan-out, progress, resource, and completion gates. OS-specific behaviour
 is limited to paths, executable names, shells, and cache locations; the
