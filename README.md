@@ -1,8 +1,21 @@
+<div align="center">
+
+<img src="docs/assets/workbench-logo.svg" alt="ClaudeR RStudio Workbench — connect, describe, decompose, verify" width="720">
+
 # clauder-rstudio-workbench
 
-![ClaudeR RStudio Workbench — connect, describe, decompose, verify](docs/assets/workbench-logo.svg)
+**Skills, an installer and a checking harness that let AI agents drive a named RStudio session through ClaudeR and MCP, with async jobs, parallel workers and verified outputs.**
 
-[English](README.md) · [繁體中文](README.zh-TW.md)
+[![comparegroups-guide](https://github.com/lzhs1995/clauder-rstudio-workbench/actions/workflows/comparegroups-guide.yml/badge.svg?branch=main)](https://github.com/lzhs1995/clauder-rstudio-workbench/actions/workflows/comparegroups-guide.yml)
+[![Release v0.6.7](https://img.shields.io/badge/release-v0.6.7-255979)](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.7)
+[![License MIT](https://img.shields.io/badge/license-MIT-39744b)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-356484)
+
+English · [繁體中文](README.zh-TW.md)
+
+[Watch the demo](#demo) · [Quick Start](#quick-start) · [Validation](#validation) · [What Is Not Included](#what-is-not-included)
+
+</div>
 
 Portable skill **collection**, executable harness, and installer for using a patched ClaudeR build as an RStudio workbench through MCP.
 
@@ -16,8 +29,10 @@ This maintained line derives from upstream ClaudeR `0.14.1`, with the
 discovery reliability fixes. Upstream main at `8a322717` is already `0.15.0`;
 it is a different compatibility target, not the installed paired runtime.
 
-**Platform status:** Windows, macOS, and Linux are first-class supported
-targets. `install.sh` is used on macOS/Linux and `install.ps1` on Windows;
+**Platform status:** Windows, macOS, and Linux are supported targets, and
+CI covers all three. [Validation](#validation) keeps historical records
+(through v0.6.0) of real RStudio workflows on macOS and installation checks
+on Windows; Linux has CI coverage only. `install.sh` is used on macOS/Linux and `install.ps1` on Windows;
 both configure a persistent platform-native `clauder-mcp` entry and share the
 same fan-out, progress, resource, and completion gates. OS-specific behaviour
 is limited to paths, executable names, shells, and cache locations; the
@@ -178,7 +193,7 @@ python -m clauder_workbench doctor
 To make the short `clauder-workbench doctor` command available in future terminals, rerun the installer with `-AddHarnessToPath`.
 
 If the Windows `git clone` is blocked by a proxy or reset connection, use the
-  `v0.6.7` tag-zip bootstrap after that release is published:
+ZIP attached to the `v0.6.7` release (published 2026-09-26):
 
 ```powershell
 $ErrorActionPreference = "Stop"
