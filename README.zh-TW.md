@@ -1,8 +1,21 @@
+<div align="center">
+
+<img src="docs/assets/workbench-logo.svg" alt="ClaudeR RStudio Workbench — connect, describe, decompose, verify" width="720">
+
 # clauder-rstudio-workbench
 
-![ClaudeR RStudio Workbench — connect, describe, decompose, verify](docs/assets/workbench-logo.svg)
+**讓 AI agent 透過 ClaudeR 與 MCP 操作具名 RStudio 會話的技能、安裝器與檢查工具，支援非同步任務、平行 worker 與結果驗收。**
+
+[![comparegroups-guide](https://github.com/lzhs1995/clauder-rstudio-workbench/actions/workflows/comparegroups-guide.yml/badge.svg?branch=main)](https://github.com/lzhs1995/clauder-rstudio-workbench/actions/workflows/comparegroups-guide.yml)
+[![Release v0.6.7](https://img.shields.io/badge/release-v0.6.7-255979)](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.7)
+[![License MIT](https://img.shields.io/badge/license-MIT-39744b)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-356484)
 
 [English](README.md) · 繁體中文
+
+[觀看示範](#示範影片) · [安裝](#安裝與版本) · [讓 agent 使用](#讓-agent-使用) · [完整英文說明](README.md#quick-start)
+
+</div>
 
 讓 AI agent 透過 ClaudeR 與 MCP 操作 RStudio 的技能集合、安裝器與可執行工作流程。核心工具負責連線檢查、會話識別、非同步任務、平行 worker、進度與結果驗收；領域技能提供描述性統計、CMAverse 成對 bootstrap 和 MplusAutomation 的操作規範。
 
@@ -44,7 +57,7 @@ Windows 使用 `install.ps1`；macOS 和 Linux 使用 `install.sh`。準備 Git�
 git clone --branch v0.14.1.9002-lzhs.1 --single-branch https://github.com/lzhs1995/ClaudeR.git "$HOME/projects/ClaudeR-v0.14.1.9002-lzhs.1"
 git clone --branch v0.6.7 --single-branch https://github.com/lzhs1995/clauder-rstudio-workbench.git "$HOME/projects/clauder-rstudio-workbench-v0.6.7"
 cd "$HOME/projects/clauder-rstudio-workbench-v0.6.7"
-./install.sh --clauder-dir "$HOME/projects/ClaudeR-v0.14.1.9002-lzhs.1" --configure-codex --sync-agents-skill
+./install.sh --clauder-dir "$HOME/projects/ClaudeR-v0.14.1.9002-lzhs.1" --configure-codex --sync-agents-skill --backup-retention 0
 "$HOME/.local/bin/clauder-workbench" doctor --expect-client codex --check-toml-parse
 ```
 
