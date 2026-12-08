@@ -13,7 +13,7 @@
 
 English · [繁體中文](README.zh-TW.md)
 
-[Watch the demo](#demo) · [Quick Start](#quick-start) · [Validation](#validation) · [What Is Not Included](#what-is-not-included)
+[Watch the demo](#demo) · [Features](#features) · [Architecture](#architecture) · [Related projects](#related-projects) · [Quick Start](#quick-start) · [Validation](#validation) · [What Is Not Included](#what-is-not-included)
 
 </div>
 
@@ -66,6 +66,153 @@ walkthrough [繁中](docs/assets/demo/walkthrough.zh-TW.srt) · [English](docs/a
 The demo uses 1,200 fixed-seed synthetic records, an isolated RStudio demo session and real
 Codex MCP calls; the table comes from the `comparegroups-guide` skill. The footage is edited
 for pacing and intercut with explanation cards; it is not an uninterrupted recording.
+
+## Features
+
+<p align="center"><img src="docs/assets/features-overview.png" width="100%" alt="Figure 1: the RStudio window clauder-demo at 0:55 of the recording; numbered marks show the window title, the audit printed in the Console, the async job 2f95f434, the Environment pane with the agent's objects and the six validation checks; next to it the generated three-line Table_1.docx; below, the Console prompt free at 0:15 while the job runs"></p>
+<p align="center">Figure 1. Features overview (frames from the 2026-11-15 recording, synthetic data)</p>
+
+The numbers match Figure 1. Panels a and c are unedited frames 1561 (0:55) and
+427 (0:15) of the raw recording that both [demo videos](#demo) were cut from.
+Panel b is the run's own `Table_1.docx`, rendered with LibreOffice for the
+figure. The recording used ClaudeR `0.14.1.9002` and `comparegroups-guide`
+0.6.1; the 0.7.0 candidate pins ClaudeR `0.16.6.9001`.
+
+1. **A named session.** The agent lists the ClaudeR sessions and connects to
+   one by name. In the demo, Codex worked in the RStudio project
+   `clauder-demo` through the ClaudeR session `demo` on port 8789.
+2. **Work in the person's Console.** Code the agent sends is echoed in the
+   visible Console under a `### LLM [agent-…] ###` header, with its output.
+   The audit printed R 4.6.1, 1,200 rows and people, groups of 704 and 496,
+   24 and 36 missing values and 0 duplicate IDs.
+3. **Async jobs.** `execute_r_async` runs long code in a background R process
+   and `get_async_result` returns its progress and result. Job `2f95f434` ran
+   `cg_run()` from 0:10 to 0:20 while the Console prompt stayed free
+   (panel c). The fan-out harness runs several such jobs at once; see
+   [Running the CMAverse fan-out workflow](#running-the-cmaverse-fan-out-workflow).
+4. **One shared Environment.** Objects the agent creates live in the person's
+   session. The Environment pane shows `demo_data` (1,200 obs. of 8
+   variables), the input hash `demo_hash_before` and the required package
+   versions.
+5. **Independent validation.** In a separate call, `cg_validate_outputs()`
+   reopens the outputs and reports `VALIDATION: PASS` with six checks: the
+   DOCX reopens, the table is a true three-line table, numbers and display
+   text match, the manifest hashes match and the input is unchanged. See
+   [Running a compareGroups descriptive table](#running-a-comparegroups-descriptive-table).
+6. **Table 1 with its records.** The job writes `Table_1.docx`, numeric and
+   display CSV files, an RDS of the R objects, metadata, `manifest.csv`,
+   `validation.csv` and `SHA256SUMS.txt`, which lists the other 7 files.
+
+The checking harness and the install pinning are not visible in the
+recording; Figure 2 shows where they sit.
+
+## Architecture
+
+<p align="center"><img src="docs/assets/architecture.png" width="100%" alt="Figure 2: the agent calls MCP tools on the clauder-mcp bridge over stdio; the bridge reads the session's discovery file and POSTs to the ClaudeR addin HTTP server on 127.0.0.1; the addin runs sync code in the Console and async code in a callr background R process; skill scripts write and reread the output folder; the checking harness probes each layer; runtime-compatibility.json pins the ClaudeR commit"></p>
+<p align="center">Figure 2. Architecture and technical routes (0.7.0 candidate with ClaudeR commit 270efe5)</p>
+
+Each box in Figure 2 is a real file, function or process of this repository
+at 0.7.0 or of the pinned ClaudeR commit `270efe5`. Colours follow the
+legend; solid arrows are requests and dashed arrows are results or reads.
+
+- **Install (1, 3).** `install.sh` and `install.ps1` copy every
+  `skills/<name>/` into `<CODEX_HOME>/skills` and install ClaudeR from a
+  checkout of lzhs1995/ClaudeR. [runtime-compatibility.json](runtime-compatibility.json)
+  pins ClaudeR commit `270efe5f600ce2b8366f22dc18a834bb2ab888b7`, R package
+  `0.16.6.9001`, bridge `0.16.6.post1` and the SHA-256 of five critical
+  files. If the checkout does not match, the installer stops with
+  `ClaudeR source does not match the published pair; runtime was not changed`.
+- **Session start (6 → 5).** When the ClaudeR addin starts its HTTP server
+  (`start_http_server()` in `R/ui.R`), it writes
+  `~/.claude_r_sessions/<name>.json` with the session name, port, R process
+  id and token, file mode `0600`. A name that another live R process owns is
+  refused.
+- **Agent request (agent → 4 → 6).** The agent calls MCP tools on the
+  `clauder-mcp` bridge over stdio. The bridge reads the discovery file of the
+  connected session and POSTs to `http://127.0.0.1:<port>` with
+  `X-Clauder-Token`. The addin refuses any request with an `Origin` header
+  (HTTP 403) and checks the token when **Require token** is on.
+- **Sync and async (6 → 7, 6 → 8).** A body with `code` runs in the session
+  through `execute_code_in_session()` and is echoed in the Console. A body
+  with `async` and `job_id` calls `start_background_job()`, which runs the
+  code with `callr::r_bg()`; `check_job` returns progress and the result.
+- **Outputs (8 → 9 → 7).** The skill scripts write the output folder of a
+  run; `cg_validate_outputs()` reads it back and compares numbers and hashes.
+- **Checking harness (2).** `python -m clauder_workbench` (installed as
+  `clauder-workbench`) checks each layer on its own.
+  `connection-diagnose --probe-http` POSTs a probe to the session port.
+  `preflight` starts its own stdio client of the bridge and calls
+  `list_sessions`, `connect_session`, `execute_r`, `execute_r_async` and
+  `get_async_result(wait_s=0)`. `resource-gate`, `fanout-run`, `merge-gate`
+  and `completion-check` decide whether parallel work may start and whether
+  it is finished. `ensure-ready` never restarts RStudio.
+
+Every other RStudio session has its own discovery file and port. The bridge
+and the addin talk over loopback only. The editable SVG sources of Figures 2
+and 3 are in `docs/assets/`.
+
+## Related projects
+
+This workbench installs a maintained build of ClaudeR from
+[lzhs1995/ClaudeR](https://github.com/lzhs1995/ClaudeR), a GitHub fork of
+[IMNMV/ClaudeR](https://github.com/IMNMV/ClaudeR) by the same author as this
+repository. The workbench itself is not a GitHub fork and ships no ClaudeR
+source; it pins one ClaudeR commit and checks it.
+
+<p align="center"><img src="docs/assets/related-projects.png" width="100%" alt="Figure 3: lzhs1995/ClaudeR is installed and pinned by this project and is a GitHub fork of IMNMV/ClaudeR; isubirana/compareGroups is the R dependency of comparegroups-guide; posit-dev/mcptools and finite-sample/rmcp solve the same problem with other designs"></p>
+<p align="center">Figure 3. Relationships with ClaudeR, compareGroups and similar projects (checked 2026-12-08)</p>
+
+| Project | Relationship |
+| --- | --- |
+| [lzhs1995/ClaudeR](https://github.com/lzhs1995/ClaudeR) | The provider this project installs. Same author; GitHub fork of IMNMV/ClaudeR. The 0.7.0 candidate pins commit `270efe5` (R `0.16.6.9001`, `clauder-mcp` `0.16.6.post1`) |
+| [IMNMV/ClaudeR](https://github.com/IMNMV/ClaudeR) | Code origin of the provider fork, MIT. The fork's discovery publication and fail-closed session binding fix was merged upstream as [PR #30](https://github.com/IMNMV/ClaudeR/pull/30) on 2026-09-07. Credited in [NOTICE](NOTICE) |
+| [isubirana/compareGroups](https://github.com/isubirana/compareGroups) | R dependency of `comparegroups-guide`, which requires compareGroups 4.10.2 or later and calls `compareGroups()`, `createTable()` and `getResults()`. It is a CRAN package: `check_dependencies.R` reports it if missing and prints the `install.packages()` command. Not bundled |
+| [posit-dev/mcptools](https://github.com/posit-dev/mcptools) | Similar project: an R package that serves R sessions to MCP clients. No code used |
+| [finite-sample/rmcp](https://github.com/finite-sample/rmcp) | Similar project: a Python MCP server with statistics tools. No code used |
+
+### What they share
+
+- ClaudeR, mcptools and rmcp are MCP servers that let AI agents such as
+  Claude Code or Codex run R code and read the results.
+- ClaudeR and mcptools run the code in an R session the person already has
+  open, so the agent sees the same data and objects as the person.
+- All three are MIT-licensed and have commits in the last month.
+
+### Where they differ
+
+| | This project (with lzhs1995/ClaudeR) | IMNMV/ClaudeR | posit-dev/mcptools | finite-sample/rmcp |
+| --- | --- | --- | --- | --- |
+| License | MIT | MIT (`LICENSE.md`) | MIT + file LICENSE | MIT |
+| GitHub stars (2026-12-08) | 0 (fork: 0) | 381 | 208 | 218 |
+| Last commit on the default branch | this repository | 2026-11-19 | 2026-12-04 | 2026-11-30 |
+| Install | `install.sh` / `install.ps1` from a reviewed checkout, with the pinned provider pair | `devtools::install_github("IMNMV/ClaudeR")`; bridge with `uvx clauder-mcp` | `install.packages("mcptools")` from CRAN | `pip install rmcp` |
+| Where the R code runs | The RStudio session with the ClaudeR addin; async jobs in `callr::r_bg()` processes | RStudio, Positron or terminal R sessions with ClaudeR started; async jobs in `callr` processes | R sessions that called `mcp_session()` | A new `R --slave --no-restore --file=…` process for each call |
+| How the agent finds a session | Discovery files in `~/.claude_r_sessions/` with port and token | Same as this project | Per-user IPC sockets (nanonext) | Not needed: no long-lived session |
+| Version tested here | ClaudeR `0.16.6.9001` / `clauder-mcp` `0.16.6.post1` | Upstream is at R `0.16.7` | not tested | not tested |
+
+What this project adds: an install that refuses an unpinned ClaudeR source;
+skills that write their outputs with a manifest, a validation file and
+hashes, then reopen and check them; harness gates for resources, fan-out
+merges and completion; separate checks for the HTTP link, an independent
+MCP stdio client and the agent's own tool calls. [Validation](#validation)
+records real RStudio workflows on macOS and installation checks on Windows
+for earlier versions; qualification of the 0.7.0 candidate is **PENDING**.
+
+What it lacks: it trails upstream ClaudeR (0.16.6.9001 against 0.16.7) and
+depends on a fork; the forked `clauder-mcp` is not on PyPI; the workbench
+documents and tests RStudio only, not Positron or terminal R; the 0.7.0
+candidate is not released.
+
+Sources, read on 2026-12-08: the README, LICENSE, DESCRIPTION and source of
+[IMNMV/ClaudeR](https://github.com/IMNMV/ClaudeR#readme) (`R/ui.R`,
+`clauder-mcp/src/clauder_mcp/server.py`),
+[posit-dev/mcptools](https://github.com/posit-dev/mcptools#readme)
+(`R/server.R`, `R/session.R`),
+[finite-sample/rmcp](https://github.com/finite-sample/rmcp#readme)
+(`rmcp/r_integration.py`) and
+[isubirana/compareGroups](https://github.com/isubirana/compareGroups)
+(`DESCRIPTION`), with their repository metadata. Star counts change over
+time.
 
 ## Skills in This Collection
 
@@ -129,6 +276,8 @@ Formal completion keeps resource-gate admission evidence fresh for 120 minutes
 by default. Long-soak contracts can override this with
 `resource_gate_max_age_min`; an explicit contract value takes precedence over
 the CLI default.
+
+<a id="quick-start"></a>
 
 ## Quick Start for the 0.7.0 candidate
 
@@ -652,7 +801,7 @@ PATH; macOS installs the wrapper directly under `<USER_HOME>/.local/bin`.
 - No API keys.
 - No full validation log. Only a short portable smoke transcript is included because the complete validation history contains local project context.
 - No PyPI publication for the forked `clauder-mcp`.
-- The portable discovery/binding fix is separately proposed in [upstream PR #30](https://github.com/IMNMV/ClaudeR/pull/30); submission does not imply upstream acceptance.
+- The portable discovery/binding fix was proposed separately as [upstream PR #30](https://github.com/IMNMV/ClaudeR/pull/30), which IMNMV/ClaudeR merged on 2026-09-07.
 
 ## Agent Metadata
 

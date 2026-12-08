@@ -1,0 +1,34 @@
+clauder-rstudio-workbench
+Copyright (c) 2026 LZHS. Distributed under the MIT license; see LICENSE.
+
+This repository contains no ClaudeR source code. The installers install the
+ClaudeR R package and the clauder-mcp bridge from a separate checkout of:
+
+- lzhs1995/ClaudeR, a GitHub fork of IMNMV/ClaudeR by the author of this
+  repository. runtime-compatibility.json pins commit
+  270efe5f600ce2b8366f22dc18a834bb2ab888b7 (R package 0.16.6.9001,
+  clauder-mcp 0.16.6.post1).
+  Homepage: https://github.com/lzhs1995/ClaudeR
+
+That fork is derived from:
+
+- IMNMV/ClaudeR
+  Homepage: https://github.com/IMNMV/ClaudeR
+  License: MIT (LICENSE.md; DESCRIPTION: MIT + file LICENSE)
+  Copyright (c) 2025 I M NV
+
+The comparegroups-guide skill calls the following R package. It is installed
+separately from CRAN and is not included in this repository:
+
+- compareGroups
+  Homepage: https://github.com/isubirana/compareGroups
+  License according to its DESCRIPTION: GPL (>= 2)
+  Maintainer: Isaac Subirana
+
+posit-dev/mcptools and finite-sample/rmcp are compared in the README as
+similar projects. No code from them is used.
+
+The screenshots in docs/assets/features-overview.png are frames of the
+2026-11-15 recording of a synthetic-data demonstration that the demo videos
+were cut from. The table image is a LibreOffice rendering of the Table_1.docx
+written in that run. The diagrams were drawn for this repository.
