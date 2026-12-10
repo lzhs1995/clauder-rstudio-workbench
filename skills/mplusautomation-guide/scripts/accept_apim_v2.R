@@ -1,4 +1,24 @@
 # 原生RStudio异步调用入口；每阶段有持久状态，重入复用既有输出。
+apim_v2_calibrated_reservation <- function(calibration, declared_gib=NULL) {
+  if(!is.list(calibration)||!isTRUE(calibration$measured_engine))
+    stop('Native engine calibration is missing measured_engine=TRUE',call.=FALSE)
+  if(!isTRUE(calibration$engine_exited)||length(calibration$errors))
+    stop('Native engine calibration did not complete cleanly',call.=FALSE)
+  peaks<-unlist(calibration[c('peak_private_gib','peak_rss_gib')],use.names=FALSE)
+  if(length(peaks)!=2L||!is.numeric(peaks)||any(!is.finite(peaks))||any(peaks<0))
+    stop('Native engine calibration peaks must be finite non-negative numbers',call.=FALSE)
+  safety_margin<-1.25
+  reservation_step_gib<-0.01
+  required<-max(peaks)*safety_margin
+  if(!is.null(declared_gib)) {
+    if(!is.numeric(declared_gib)||length(declared_gib)!=1L||!is.finite(declared_gib)||declared_gib<0)
+      stop('Declared memory reservation must be a finite non-negative number',call.=FALSE)
+    if(required>declared_gib)
+      stop('Declared memory reservation is below calibrated peak with margin',call.=FALSE)
+  }
+  ceiling(required/reservation_step_gib)*reservation_step_gib
+}
+
 accept_apim_v2 <- function(skill_root,root,engine,python,stage=c('prepare','matrix','templates','benchmark','report')) {
   source(file.path(skill_root,'scripts','workflow.R'),local=TRUE)
   source(file.path(skill_root,'assets','example_config_v2.R'),local=TRUE)
@@ -35,11 +55,15 @@ accept_apim_v2 <- function(skill_root,root,engine,python,stage=c('prepare','matr
     configs$complete_template<-cfg
   }
   if('benchmark'%in%stage) {
+    # Use the selected model's receipt, not a peak observed in another model.
     calibration<-file.path(configs$A_BC$output_dir,'models','apim_sample1_x1_y1_m1_w1_step1','attempts','001','resource_measurement.json')
+    calibration_receipt<-jsonlite::read_json(calibration,simplifyVector=FALSE)
+    calibrated_reservation<-apim_v2_calibrated_reservation(calibration_receipt)
     for(cap in 1:2) {
       cfg<-configs$A_BC;cfg$output_dir<-file.path(root,'runs',paste0('benchmark_',cap));cfg$designs<-cfg$designs['apim']
       cfg$designs$apim$steps<-setNames(rep(list(list(equal=list())),4),paste0('replicate',1:4))
       cfg$execution$max_parallel<-cap;cfg$execution$calibration<-calibration
+      cfg$resource$incremental_peak_gib<-calibrated_reservation
       status('acceptance_benchmark',paste('slots',cap,'four fixed-specification calls'))
       started<-Sys.time();run_apim_workflow(cfg)
       apim_json(list(slots=cap,elapsed_seconds=as.numeric(difftime(Sys.time(),started,units='secs')),
