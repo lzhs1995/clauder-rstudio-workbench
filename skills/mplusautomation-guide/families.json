@@ -848,8 +848,8 @@
         },
         "real_data_swap": {
           "status": "pass",
-          "source": "assets/real_data_receipts/MED__CHARLS__20261115.json",
-          "note": "Harmonized CHARLS 2011 经 source_spec 准备并编译 [[init]] 线性中介模板（BOOTSTRAP=1000），original 与改名重排两轮估计值及标准误一致；数据准备代码 scripts/source_spec.R 不在本回执的新鲜度追踪范围内（freshness_files 不含它），数据身份由 data_sha256 锁定"
+          "source": "assets/real_data_receipts/MED__CHARLS__20261210.json",
+          "note": "Harmonized CHARLS 2011 经 source_spec 准备并编译 [[init]] 线性中介模板（BOOTSTRAP=1000），original 与改名重排两轮估计值及标准误一致；2026-12-10 用同一份代码重跑，新鲜度追踪含数据准备代码 scripts/source_spec.R 及其加载的 apim_v2_config.R、apim_v2_data_adapter.R，数据身份由 data_sha256 锁定"
         },
         "historical_replay": {
           "status": "archived_readback_only",
@@ -860,6 +860,9 @@
       "freshness_files": [
         "scripts/ch5_mediation_moderation.R",
         "scripts/ch5_synthetic_data.R",
+        "scripts/source_spec.R",
+        "scripts/apim_v2_config.R",
+        "scripts/apim_v2_data_adapter.R",
         "assets/ch5/linear_mediation_template.txt",
         "assets/ch5/counterfactual_mediation_template.txt"
       ],
@@ -960,8 +963,8 @@
         },
         "real_data_swap": {
           "status": "pass",
-          "source": "assets/real_data_receipts/MODMED__CHARLS__20261115.json",
-          "note": "Harmonized CHARLS 2011 经 source_spec 准备并编译多组有调节中介 [[init]] 模板（城乡分组、自评健康调节，BOOTSTRAP=1000），改名重排不变；数据准备代码 scripts/source_spec.R 不在本回执的新鲜度追踪范围内（freshness_files 不含它），数据身份由 data_sha256 锁定"
+          "source": "assets/real_data_receipts/MODMED__CHARLS__20261210.json",
+          "note": "Harmonized CHARLS 2011 经 source_spec 准备并编译多组有调节中介 [[init]] 模板（城乡分组、自评健康调节，BOOTSTRAP=1000），改名重排不变；2026-12-10 用同一份代码重跑，新鲜度追踪含数据准备代码 scripts/source_spec.R 及其加载的 apim_v2_config.R、apim_v2_data_adapter.R，数据身份由 data_sha256 锁定"
         },
         "historical_replay": {
           "status": "archived_readback_only",
@@ -972,6 +975,9 @@
       "freshness_files": [
         "scripts/ch5_mediation_moderation.R",
         "scripts/ch5_synthetic_data.R",
+        "scripts/source_spec.R",
+        "scripts/apim_v2_config.R",
+        "scripts/apim_v2_data_adapter.R",
         "assets/ch5/moderated_mediation_mg_template.txt",
         "assets/ch5/moderated_mediation_cat_template.txt"
       ],
