@@ -6,16 +6,17 @@ the `son` within-family contrast and baseline education (`C3`) in the latent
 
 ## Contract and result
 
-- Isolated root: `C:/Users/LZHS/pp_lgcm_review/charls_latent_h42_son_edu_full_20261022`.
-- N=2263, communities=433, education counts 1773/490.
+- Isolated root example: `<research-root>/<task-dir>` (substitute the local research root).
+- N=2263, communities=`见本机证据 <r1d-charls-son-community-count>`, education counts `见本机证据 <r1d-charls-son-education-frequencies>`.
 - Twenty A working-MI members plus one MI01 B start sensitivity; one Mplus
   process at a time; 21 real engine calls.
 - Every A member and MI01 B had usable normal termination. Independent
   verification reconstructed 2,814 parameters, 21 contrasts, the full
   covariance transform and Rubin pooling.
-- Primary `SY:SXIZ` education-group difference: −0.0406886792, 95% CI
-  [−0.3110330142, 0.2296556558], p=.7680030152; planned 12-test Bonferroni
-  value=1.
+- Keep the primary `SY:SXIZ` education-group estimate, interval, raw p-value
+  and planned-family adjustment in the local study evidence, under the logical
+  name `CHARLS_SON_EDU_FULL_MI_PRIMARY_CONTRAST`. Bind that name to the exact
+  pooling receipt and source hashes in the study manifest.
 - Keep `original_CFPS_four_complete=false` and `full_H4_complete=false`.
   This is one completed CHARLS family, not complete four-family moderation or
   complete H4.
@@ -34,7 +35,7 @@ failure.
 
 1. Generate a new guard/task key and verify the native Windows contract uses
    `C:/...` paths, the correct indicator (`son`), N=2263 and community count
-   433.
+   `见本机证据 <r1d-charls-son-community-count>`.
 2. Start from empty member directories. Register the original native
    `execute_r_async(source(..., local=TRUE))` job id immediately.
 3. If ClaudeR still displays `started`, inspect `runtime/PROGRESS.jsonl`,
@@ -55,9 +56,9 @@ failure.
 
 The original son terminal counted all calls as `A_members=21`; actual membership
 is 20 A plus one B. Use the frozen `primary_sequence` and member-source table.
-The three education families also inherited `dfcom=437` from the larger SD
-sample. Their actual community counts imply 431 (gender), 432 (oldest), and
-432 (son) under this project's communities-minus-one sensitivity convention.
+The three education families also inherited `dfcom=见本机证据 <r1d-sd-complete-data-df>` from the larger SD
+sample. Their actual community counts imply `见本机证据 <r1d-gender-communities-minus-one>` (gender), `见本机证据 <r1d-oldest-communities-minus-one>` (oldest), and
+`见本机证据 <r1d-son-communities-minus-one>` (son) under this project's communities-minus-one sensitivity convention.
 This convention is not an exact finite-sample robust-cluster correction.
 
 Recompute only derived finite-df sensitivity tables from the saved parameter

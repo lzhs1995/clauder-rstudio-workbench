@@ -26,7 +26,7 @@ LTA 是把多个时间点的潜在类别连接起来的纵向模型。它同时�
 
 Vermunt 三步法、BCH 和一步法必须区分用途。三步法用于固定测量结构并减少辅助变量对类别测量的反向影响；BCH 更适合某些 distal outcome。具体选择取决于模型是普通 LTA、multiple-group LTA、MS-LTA 还是含 distal outcome 的模型。
 
-第七章曾计划在 Mplus 中直接估计转移路径的直接/调节效应，但稀疏转移单元造成标准误膨胀、收敛失败和交互项编码复杂。最终把描述性 LTA 与机制回归分开：Mplus 负责类别/转移描述，R 负责导出 most-likely class 后的二元 logistic 回归。
+若在 Mplus 中直接估计转移路径的直接/调节效应，须记录稀疏转移单元、标准误、收敛状态和交互项编码问题。对于将描述性 LTA 与机制回归分开的既有流程，应如实保留其分工：Mplus 负责类别/转移描述，R 负责导出 most-likely class 后的二元 logistic 回归；流程分工本身不证明模型有效。
 
 ## 2. MplusAutomation 批量模式
 
@@ -43,7 +43,7 @@ Vermunt 三步法、BCH 和一步法必须区分用途。三步法用于固定�
 
 ## 3. 第七章对应的 LTA 证据
 
-- q1604：归档 q 输入上的两期（16a20）LTA Step-3 新鲜复现；语法声明 `c1(4) c3(4)`；这不是本次 replay 的四波 LTA，N=7008，Entropy=0.975；
+- q1604：归档 q 输入上的两期（16a20）LTA Step-3 新鲜复现；语法声明 `c1(4) c3(4)`；这不是本次 replay 的四波 LTA；实际样本量与拟合诊断保留在私有回执中。
 - q1522：16–22 四波测量基线，正确配对 16–22 输入后拟合指标和 savedata 通过；
 - q1629：同一两期（16a20）输入上的 MS-LTA Step-3 分支；其 `G(2)` 扩展应在 MS-LTA workflow 中单独记录，不能写成本次 replay 的全四波模型；
 - q1604/q1629 的 panel→Step-1→Step-3 数据血缘仍需单独审计，不能将归档输入重放写成当前 panel 的端到端证明。
@@ -53,9 +53,11 @@ Vermunt 三步法、BCH 和一步法必须区分用途。三步法用于固定�
 - [ ] 1 至 K 类别选择有完整证据；
 - [ ] 测量不变性约束和图形支持一致；
 - [ ] 转移矩阵行和为 1，类别标签已语义对齐；
-- [ ] 每个 Step-3 输入与 Step-1 savedata 具有明确 hash 关系；
+- [ ] 每个 Step-3 输入与 Step-1 savedata 具有明确 hash 关系；[自动链](chapter7-step-chain-20261111.md) 从 Step-1 提取逐波打印 logit、核误差方向、按ID投影并记录来源。既有 `ch7_step3_binding()` 仍可核调用方显式提供的矩阵，二者均不替代新鲜引擎回执；
 - [ ] 辅助变量方法、硬分类限制和未采用 VAM 的理由写入方法；
 - [ ] 图表、表格和正文使用同一套 transition state 定义。
+
+`ch7_step3_binding()` 按 INP 所在目录解析相对 DATA FILE，核对规范化后的真实路径；同名的另一份 DAT 不视为同一文件。数值缺失码按 MISSING 的全局代码、ALL(code) 或变量清单(code) 还原，其他形式明确拒绝。
 
 ## 参考来源状态
 

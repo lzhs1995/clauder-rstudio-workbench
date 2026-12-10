@@ -39,6 +39,17 @@ and imputations must be prepared explicitly. This helper handles one numeric
 data frame; pooled multiple-imputation workflows still require the documented
 staged-data and imputation-count contract.
 
+`mplus_from_mapping()` accepts only an in-memory data frame. It does not read
+files or recognize missing-value codes: the caller reads the CSV/DTA source,
+declares each column's missing codes and converts them to `NA` upstream, as in
+sections 2 and 4.3 of [the source and variable swap contract](family-source-swap-contract.md).
+
+For a two-process covariance LGCM with fixed time scores, compose the existing
+growth and mapping helpers with `parallel_growth_model_syntax()` in
+`scripts/growth_time_basis.R`. The [PP-LGCM mapping contract](pp-lgcm-source-variable-mapping.md)
+specifies the two process roles, covariates and compile-only reuse check. This
+entry does not generate directed cross-process paths or latent interactions.
+
 Save the mapping and reviewed syntax alongside the study's input manifest.
 Use a new model ID/run directory when data or scientific specifications change.
 The fingerprint changes with the mapped model object; a renamed source column
@@ -52,3 +63,11 @@ parameter identities, estimates and standard errors, not only file counts.
 Use a third altered data set to confirm that the mapper actually uses new
 values. This establishes the mapping/execution path, not validity of another
 study's model or manuscript equivalence.
+
+`scripts/test_other_growth_compile_20261105.R` runs this check without Mplus:
+renamed and reordered sources must give byte-identical INP and DAT files, and
+changed values must change the DAT file but not the INP. It runs in the family
+CI workflow. `scripts/test_other_growth_native_20261105.R` repeats it with Mplus
+on an approved Windows window and compares parameter identities, estimates and
+standard errors; until that run, the registry records native evidence as
+pending.

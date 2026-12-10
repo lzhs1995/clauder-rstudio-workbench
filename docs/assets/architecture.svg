@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="960" viewBox="0 0 1400 960">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#374151"/></marker><marker id="ah-dark" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f2937"/></marker><marker id="ah-grey" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7280"/></marker><marker id="ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#15803d"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/></marker></defs>
+<rect width="1400" height="960" fill="#ffffff"/>
+<text x="30" y="36" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#111827" text-anchor="start">clauder-rstudio-workbench · architecture (0.7.0 candidate, ClaudeR 0.16.6.9001 / clauder-mcp 0.16.6.post1)</text>
+<text x="30" y="58" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#4b5563" text-anchor="start">Agents reach a named RStudio session only through the clauder-mcp bridge. The harness checks the install, the HTTP link and the MCP tools as separate layers.</text>
+<rect x="40" y="90" width="320" height="46" rx="8" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="54" y="116" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">AI agent · MCP client</text>
+<rect x="40" y="176" width="320" height="150" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<circle cx="60" cy="197" r="12" fill="#6d28d9"/>
+<text x="60" y="201.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">1</text>
+<text x="80" y="202" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">Skills</text>
+<text x="54" y="224" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">skills/&lt;name&gt;/SKILL.md</text>
+<text x="54" y="243" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">clauder-rstudio-workbench (core)</text>
+<text x="54" y="262" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">comparegroups-guide · cmaverse-paired-mval</text>
+<text x="54" y="281" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">mplusautomation-guide</text>
+<text x="54" y="300" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">installed into &lt;CODEX_HOME&gt;/skills</text>
+<rect x="40" y="360" width="320" height="230" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<circle cx="60" cy="381" r="12" fill="#15803d"/>
+<text x="60" y="385.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">2</text>
+<text x="80" y="386" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">Checking harness</text>
+<text x="54" y="408" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">python -m clauder_workbench</text>
+<text x="54" y="427" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">connection-diagnose: HTTP probe</text>
+<text x="54" y="446" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">preflight: MCP stdio smoke</text>
+<text x="54" y="465" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">async-guard · native-smoke</text>
+<text x="54" y="484" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">resource-gate · soak-monitor</text>
+<text x="54" y="503" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">fanout-plan / run / poll · merge-gate</text>
+<text x="54" y="522" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">completion-check</text>
+<text x="54" y="541" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">ensure-ready never restarts RStudio</text>
+<rect x="40" y="620" width="320" height="130" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<circle cx="60" cy="641" r="12" fill="#6d28d9"/>
+<text x="60" y="645.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">3</text>
+<text x="80" y="646" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">Pinned provider pair</text>
+<text x="54" y="668" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">runtime-compatibility.json</text>
+<text x="54" y="687" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">ClaudeR commit 270efe5</text>
+<text x="54" y="706" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">R 0.16.6.9001 · bridge 0.16.6.post1</text>
+<text x="54" y="725" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">SHA-256 of 5 critical files</text>
+<rect x="400" y="176" width="280" height="190" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<circle cx="420" cy="197" r="12" fill="#15803d"/>
+<text x="420" y="201.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
+<text x="440" y="202" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">clauder-mcp bridge</text>
+<text x="414" y="224" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">clauder_mcp/server.py</text>
+<text x="414" y="243" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">MCP server over stdio</text>
+<text x="414" y="262" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">list_sessions · connect_session</text>
+<text x="414" y="281" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">execute_r · execute_r_async</text>
+<text x="414" y="300" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">get_async_result(wait_s=0)</text>
+<text x="414" y="319" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">sends X-Clauder-Token</text>
+<rect x="400" y="420" width="280" height="130" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<circle cx="420" cy="441" r="12" fill="#6d28d9"/>
+<text x="420" y="445.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">5</text>
+<text x="440" y="446" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">Discovery files</text>
+<text x="414" y="468" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">~/.claude_r_sessions/&lt;name&gt;.json</text>
+<text x="414" y="487" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">session name, port, token</text>
+<text x="414" y="506" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">file mode 0600</text>
+<rect x="730" y="170" width="630" height="470" rx="12" fill="#fafafa" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="744" y="194" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#4b5563" text-anchor="start">RStudio session with the ClaudeR addin running</text>
+<rect x="750" y="212" width="590" height="150" rx="8" fill="#cffafe" stroke="#0e7490" stroke-width="1.5"/>
+<circle cx="770" cy="233" r="12" fill="#0e7490"/>
+<text x="770" y="237.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
+<text x="790" y="238" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">ClaudeR addin HTTP server</text>
+<text x="764" y="260" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">R/ui.R  start_http_server()</text>
+<text x="764" y="279" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">httpuv on 127.0.0.1:&lt;port&gt;; a request with an Origin header gets 403</text>
+<text x="764" y="298" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">X-Clauder-Token checked when Require token is on</text>
+<text x="764" y="317" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">POST body: code (sync) · code + async + job_id · check_job</text>
+<rect x="750" y="400" width="285" height="150" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<circle cx="770" cy="421" r="12" fill="#2563eb"/>
+<text x="770" y="425.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
+<text x="790" y="426" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">Console and Environment</text>
+<text x="764" y="448" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">execute_code_in_session()</text>
+<text x="764" y="467" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">code echoed as ### LLM [agent] ###</text>
+<text x="764" y="486" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">objects visible to the person</text>
+<rect x="1055" y="400" width="285" height="150" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<circle cx="1075" cy="421" r="12" fill="#c2410c"/>
+<text x="1075" y="425.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">8</text>
+<text x="1095" y="426" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">Background R process</text>
+<text x="1069" y="448" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">start_background_job()</text>
+<text x="1069" y="467" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">callr::r_bg()</text>
+<text x="1069" y="486" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">check_background_job()</text>
+<text x="1069" y="505" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1f2937" text-anchor="start">progress, result, cancel</text>
+<rect x="750" y="580" width="180" height="46" rx="8" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="764" y="606" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">Person in RStudio</text>
+<rect x="400" y="680" width="960" height="100" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<circle cx="420" cy="701" r="12" fill="#6d28d9"/>
+<text x="420" y="705.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">9</text>
+<text x="440" y="706" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">Output folder of a run</text>
+<text x="414" y="728" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">Table_1.docx · Table_1_display.csv · Table_1_numeric_long.csv · Table_1_objects.rds · Table_1_metadata.json</text>
+<text x="414" y="747" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">manifest.csv · validation.csv · SHA256SUMS.txt</text>
+<path d="M 190 136 L 190 176" fill="none" stroke="#374151" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="200" y="160" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="start" font-style="italic">reads</text>
+<path d="M 360 113 L 540 113 L 540 176" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="450" y="105" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="middle">MCP tool calls (stdio)</text>
+<path d="M 680 250 L 750 250" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="715" y="242" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="middle">POST</text>
+<path d="M 750 300 L 680 300" fill="none" stroke="#374151" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="715" y="318" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="middle" font-style="italic">result</text>
+<path d="M 540 420 L 540 366" fill="none" stroke="#374151" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="550" y="398" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="start" font-style="italic">port, token</text>
+<path d="M 750 340 L 712 340 L 712 485 L 680 485" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="706" y="506" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="middle">writes</text>
+<path d="M 892 362 L 892 400" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="900" y="386" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="start">code</text>
+<path d="M 1150 362 L 1150 400" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="1158" y="386" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="start">async + job_id</text>
+<path d="M 1300 400 L 1300 362" fill="none" stroke="#374151" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="1308" y="386" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="start" font-style="italic">status</text>
+<path d="M 840 580 L 840 550" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M 1200 550 L 1200 680" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="1210" y="666" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="start">cg_run() writes</text>
+<path d="M 1000 680 L 1000 550" fill="none" stroke="#374151" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="1010" y="666" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="start" font-style="italic">cg_validate_outputs() reads</text>
+<path d="M 360 390 L 380 390 L 380 330 L 400 330" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M 400 500 L 360 500" fill="none" stroke="#374151" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="380" y="492" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#374151" text-anchor="middle" font-style="italic">reads</text>
+<path d="M 190 620 L 190 590" fill="none" stroke="#374151" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<rect x="40" y="810" width="1320" height="64" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="56" y="836" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#374151" text-anchor="start">Several sessions: each RStudio session has its own discovery file and port. Fan-out runs N async workers from one session;</text>
+<text x="56" y="858" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#374151" text-anchor="start">merge-gate passes only when every worker is complete and fresh and has its manifest and validation file.</text>
+<rect x="40" y="906" width="22" height="16" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="70" y="919" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">Frontend / UI</text>
+<rect x="177.60000000000002" y="906" width="22" height="16" rx="3" fill="#cffafe" stroke="#0e7490" stroke-width="1.5"/>
+<text x="207.60000000000002" y="919" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">APIs / interfaces</text>
+<rect x="344.0" y="906" width="22" height="16" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="374.0" y="919" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">Middleware / clients</text>
+<rect x="532.0" y="906" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="562.0" y="919" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">Backend / execution</text>
+<rect x="712.8" y="906" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="742.8" y="919" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">Data / local resources</text>
+<rect x="915.1999999999999" y="906" width="22" height="16" rx="3" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="945.1999999999999" y="919" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">People and agents</text>
+<path d="M 1081.6 914 L 1117.6 914" stroke="#374151" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="1125.6" y="919" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">request</text>
+<path d="M 1191.6 914 L 1227.6 914" stroke="#374151" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="1235.6" y="919" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">result / read</text>
+</svg>

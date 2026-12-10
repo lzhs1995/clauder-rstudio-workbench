@@ -1,0 +1,1334 @@
+{
+  "schema_version": 1,
+  "description": "mplusautomation-guide 模型家族注册表。路径相对 skill 根目录。不写估计值、个体值、ID、本机路径或样本量以外的描述统计。人读视图由 scripts/family_registry.py render 生成。",
+  "routes": {
+    "apim_v1_config": {
+      "label": "APIM v1 配置编译器",
+      "entry_functions": [
+        "scripts/workflow.R:validate_apim_config",
+        "scripts/workflow.R:run_apim_workflow"
+      ],
+      "config_example": "assets/example_config.R",
+      "docs": [
+        "references/executable-workflow.md"
+      ]
+    },
+    "apim_v2_config": {
+      "label": "APIM v2 配置编译器（schema_version = 2）",
+      "entry_functions": [
+        "scripts/apim_v2_config.R:plan_apim_workflow",
+        "scripts/apim_v2_runtime.R:run_apim_workflow_v2"
+      ],
+      "config_example": "assets/example_config_v2.R",
+      "docs": [
+        "references/apim-v2-implementation-acceptance.md",
+        "references/apim-v2-data-adapter.md"
+      ]
+    },
+    "template_bundle": {
+      "label": "已审 [[init]] 模板的保持式编译",
+      "entry_functions": [
+        "scripts/compile_template_bundle.R:compile_mplus_template_bundle",
+        "scripts/template_contracts.py:manifest_contract"
+      ],
+      "config_example": null,
+      "docs": [
+        "references/template-preserving-workflow.md"
+      ]
+    },
+    "archived_replay": {
+      "label": "归档 DAT/INP 回放",
+      "entry_functions": [
+        "scripts/durable_mplus_worker.py:main",
+        "scripts/verify_saved_batch.py:main"
+      ],
+      "config_example": null,
+      "docs": [
+        "references/archived-replay-runtime.md",
+        "references/durable-windows-worker.md"
+      ]
+    },
+    "mplus_object_mapping": {
+      "label": "mplusObject 换名映射",
+      "entry_functions": [
+        "scripts/model_mapping.R:mplus_from_mapping",
+        "scripts/mplus_workflow.R:run_mplus_model",
+        "scripts/growth_time_basis.R:growth_time_basis",
+        "scripts/growth_time_basis.R:growth_model_syntax",
+        "scripts/growth_time_basis.R:check_growth_statements",
+        "scripts/growth_time_basis.R:parallel_growth_model_syntax"
+      ],
+      "config_example": null,
+      "docs": [
+        "references/reusable-models.md",
+        "references/cross-dataset-migration.md"
+      ]
+    },
+    "external_project": {
+      "label": "外部研究项目驱动 + 共用执行层",
+      "entry_functions": [
+        "scripts/run_rstudio_mplus_batch.R:run_rstudio_mplus_batch",
+        "scripts/run_rstudio_family_queue.R:run_rstudio_family_queue"
+      ],
+      "config_example": null,
+      "docs": [
+        "references/rstudio-two-entry-workflow.md",
+        "references/pp-lgcm-worked-example.md"
+      ]
+    },
+    "mplus_object_syntax": {
+      "label": "mplusObject()/mplusModeler() 语法生成（第七章混合模型；显式规格，不是通用编译器）",
+      "entry_functions": [
+        "scripts/ch7_mixture_syntax.R:ch7_mixture_object",
+        "scripts/ch7_mixture_tools.R:ch7_classify_inp",
+        "scripts/ch7_mixture_tools.R:ch7_enumeration_table",
+        "scripts/ch7_mixture_tools.R:ch7_step3_binding"
+      ],
+      "config_example": null,
+      "docs": [
+        "references/chapter7-source-variable-contract-20261104.md",
+        "references/lpa-lca-workflow.md"
+      ]
+    },
+    "r_glm_moderation": {
+      "label": "R 静态调节：显式配置 → glm + 聚类 HC0 → 简单斜率与绘图",
+      "entry_functions": [
+        "scripts/ch5_moderation_route.R:ch5_moderation_spec",
+        "scripts/ch5_moderation_route.R:ch5_fit_moderation_spec",
+        "scripts/ch5_moderation_route.R:ch5_simple_slopes",
+        "scripts/ch5_moderation_route.R:ch5_plot_simple_slopes"
+      ],
+      "config_example": null,
+      "docs": [
+        "references/mediation-moderation-workflow.md"
+      ]
+    },
+    "ch7_source_config": {
+      "label": "第七章显式换源配置：新源、原样回放与自动Step-3，只编译不估计",
+      "entry_functions": [
+        "scripts/ch7_source_entry_20261111.R:ch7_source_entry",
+        "scripts/ch7_step_chain_20261111.R:ch7_step3_from_step1",
+        "scripts/ch7_figures_20261111.R:ch7_profile_data"
+      ],
+      "config_example": "assets/ch7_source_example_20261111.R",
+      "docs": [
+        "references/chapter7-source-entry-20261111.md",
+        "references/chapter7-step-chain-20261111.md",
+        "references/chapter7-model-figures-20261111.md"
+      ]
+    }
+  },
+  "adapters": {
+    "apim_v2_data_adapter": {
+      "status": "implemented",
+      "formats": [
+        "csv",
+        "dta",
+        "archived_dat"
+      ],
+      "entry_functions": [
+        "scripts/apim_v2_data_adapter.R:apim_v2_read_source",
+        "scripts/apim_v2_data_adapter.R:apim_v2_adapter_spec"
+      ],
+      "docs": [
+        "references/apim-v2-data-adapter.md",
+        "references/family-source-swap-contract.md"
+      ]
+    },
+    "model_mapping": {
+      "status": "implemented",
+      "formats": [
+        "in_memory"
+      ],
+      "entry_functions": [
+        "scripts/model_mapping.R:mplus_from_mapping"
+      ],
+      "docs": [
+        "references/reusable-models.md"
+      ]
+    },
+    "source_spec": {
+      "status": "implemented",
+      "formats": [
+        "csv",
+        "dta"
+      ],
+      "entry_functions": [
+        "scripts/source_spec.R:prepare_mplus_source"
+      ],
+      "docs": [
+        "references/source-spec.md",
+        "references/family-source-swap-contract.md"
+      ]
+    }
+  },
+  "datasets": {
+    "CFPS": {
+      "variable_map_template": "assets/cfps_variable_map_v2.csv",
+      "docs": [
+        "references/cfps-acceptance.md",
+        "references/cross-dataset-migration.md"
+      ]
+    },
+    "CHARLS": {
+      "variable_map_template": "assets/charls_variable_map_v2.csv",
+      "docs": [
+        "references/charls-baseline-control-contract.md",
+        "references/charls-roster-missingness.md"
+      ]
+    },
+    "OTHER": {
+      "variable_map_template": null,
+      "docs": [
+        "references/cross-dataset-migration.md"
+      ]
+    }
+  },
+  "execution": {
+    "queue": {
+      "scripts": [
+        "scripts/mplus_queue.py"
+      ],
+      "docs": [
+        "references/parallel-models.md",
+        "references/queue-efficiency.md"
+      ]
+    },
+    "durable_worker": {
+      "scripts": [
+        "scripts/durable_mplus_worker.py"
+      ],
+      "docs": [
+        "references/durable-windows-worker.md"
+      ]
+    },
+    "remote_client": {
+      "scripts": [
+        "scripts/remote_batch_client.py"
+      ],
+      "docs": [
+        "references/durable-remote-client.md",
+        "references/mac-windows-remote.md"
+      ]
+    },
+    "resource_admission": {
+      "scripts": [
+        "scripts/resource_admission.py",
+        "scripts/resource_gate.R",
+        "scripts/windows_host_profile.py"
+      ],
+      "docs": [
+        "references/mplus-priority-resource-workflow.md",
+        "references/windows-resource-coordination.md"
+      ]
+    },
+    "recovery": {
+      "scripts": [
+        "scripts/orphan_output_guard.py",
+        "scripts/verify_saved_batch.py"
+      ],
+      "docs": [
+        "references/recovery-runbook.md",
+        "references/remote-output-acceptance.md"
+      ]
+    }
+  },
+  "tests": {
+    "apim_v2_data_adapter": {
+      "path": "scripts/test_apim_v2_data_adapter.R",
+      "lang": "R",
+      "function": "test_apim_v2_data_adapter",
+      "args": [
+        "skill_root",
+        "out_dir",
+        "engine",
+        "python"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "source_spec_preparation": {
+      "path": "scripts/test_apim_v2_data_adapter.R",
+      "lang": "R",
+      "function": "test_source_spec",
+      "args": [
+        "skill_root",
+        "out_dir"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml",
+      "shared_purpose": "通用 CSV/DTA 数据准备：显式换名和列序、缺失码及输出身份核验；仅合成 I/O，不计入家族真实换源或引擎验收"
+    },
+    "apim_v2_contract": {
+      "path": "scripts/test_apim_v2.R",
+      "lang": "R",
+      "function": "test_apim_v2",
+      "args": [
+        "skill_root",
+        "out_dir",
+        "engine",
+        "python"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "apim_v1_contract": {
+      "path": "scripts/test_workflow_contract.R",
+      "lang": "R",
+      "function": "test_apim_contract",
+      "args": [
+        "scripts_dir",
+        "out_dir",
+        "engine",
+        "python"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "apim_native_bc_contract": {
+      "path": "scripts/test_native_bc_contract.R",
+      "lang": "R",
+      "function": "test_native_bc_contract",
+      "args": [
+        "skill_root",
+        "out_dir",
+        "engine",
+        "python"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "template_bundle_compiler": {
+      "path": "scripts/test_compile_template_bundle.R",
+      "lang": "R",
+      "function": "test_compile_template_bundle",
+      "args": [
+        "skill_root",
+        "out_dir"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml",
+      "shared_purpose": "template_bundle 路线的保持式编译器合同（合成模板，不针对某个家族）"
+    },
+    "apim_native_acceptance": {
+      "path": "scripts/test_native_acceptance.R",
+      "lang": "R",
+      "function": "run_matrix",
+      "args": [],
+      "needs_mplus": true,
+      "ci": null
+    },
+    "template_contracts_py": {
+      "path": "scripts/test_template_contracts.py",
+      "lang": "python",
+      "function": null,
+      "args": [],
+      "needs_mplus": false,
+      "ci": "comparegroups-guide.yml",
+      "shared_purpose": "template_bundle 路线的执行规格读取与模板语句盘点合同（合成输入，不针对某个家族）"
+    },
+    "windows_coordinator_py": {
+      "path": "scripts/test_windows_coordinator.py",
+      "lang": "python",
+      "function": null,
+      "args": [],
+      "needs_mplus": false,
+      "ci": "comparegroups-guide.yml",
+      "shared_purpose": "共用 Windows 执行层的调度所有权与回滚合同（假进程，不针对某个家族）"
+    },
+    "rstudio_queue_admission_py": {
+      "path": "scripts/test_rstudio_queue_admission.py",
+      "lang": "python",
+      "function": null,
+      "args": [],
+      "needs_mplus": false,
+      "ci": "mplus-guide-registry.yml"
+    },
+    "ch7_mixture_compile": {
+      "path": "scripts/test_ch7_mixture_family_20261105.R",
+      "lang": "R",
+      "function": "test_ch7_mixture_family",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml",
+      "ci_os": [
+        "Linux"
+      ]
+    },
+    "ch7_syntax_boundaries": {
+      "path": "scripts/test_ch7_syntax_boundaries_20261113.R",
+      "lang": "R",
+      "function": "test_ch7_syntax_boundaries_20261113",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "ch5_mediation_moderation_synthetic": {
+      "path": "scripts/test_ch5_mediation_moderation_20261105.R",
+      "lang": "R",
+      "function": "test_ch5_mediation_moderation",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-ch5-synthetic.yml"
+    },
+    "other_growth_compile": {
+      "path": "scripts/test_other_growth_compile_20261105.R",
+      "lang": "R",
+      "function": "test_other_growth_compile",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "other_growth_native": {
+      "path": "scripts/test_other_growth_native_20261105.R",
+      "lang": "R",
+      "function": "test_other_growth_native",
+      "args": [],
+      "needs_mplus": true,
+      "ci": null
+    },
+    "ch5_templates_extended": {
+      "path": "scripts/test_ch5_templates_extended_20261105.R",
+      "lang": "R",
+      "function": "test_ch5_templates_extended",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-ch5-synthetic.yml"
+    },
+    "ch5_moderation_route": {
+      "path": "scripts/test_ch5_moderation_route_20261105.R",
+      "lang": "R",
+      "function": "test_ch5_moderation_route",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-ch5-synthetic.yml"
+    },
+    "ch5_native_synthetic": {
+      "path": "scripts/test_ch5_native_synthetic_20261105.R",
+      "lang": "R",
+      "function": "test_ch5_native_synthetic",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": true,
+      "ci": null
+    },
+    "ch7_mixture_tools": {
+      "path": "scripts/test_ch7_mixture_tools_20261105.R",
+      "lang": "R",
+      "function": "test_ch7_mixture_tools",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "charls_apim_moderated_swap": {
+      "path": "scripts/test_charls_apim_moderated_swap_20261105.R",
+      "lang": "R",
+      "function": "test_charls_apim_moderated_swap",
+      "args": [
+        "skill_root",
+        "out_dir",
+        "engine",
+        "python"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "charls_apim_swap": {
+      "path": "scripts/test_charls_apim_swap.R",
+      "lang": "R",
+      "function": "test_charls_apim_swap",
+      "args": [
+        "skill_root",
+        "out_dir",
+        "engine",
+        "python"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "charls_swap_windows_runner_py": {
+      "path": "scripts/test_charls_swap_windows_runner.py",
+      "lang": "python",
+      "function": null,
+      "args": [],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "pp_lgcm_compile": {
+      "path": "scripts/test_pp_lgcm_compile_20261108.R",
+      "lang": "R",
+      "function": "test_pp_lgcm_compile",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "ch7_transition_flow": {
+      "path": "scripts/test_ch7_transition_flow.R",
+      "lang": "R",
+      "function": "test_ch7_transition_flow",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml",
+      "shared_purpose": "显式波次/类别映射下的普通posterior加权流与Movers缩放条件流；合成数据和widget载荷合同，不作为F30/F31或真实换源验收"
+    },
+    "ch7_quadratic_curves": {
+      "path": "scripts/test_ch7_quadratic_curves.R",
+      "lang": "R",
+      "function": "test_ch7_quadratic_curves",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml",
+      "shared_purpose": "具名系数/VCOV的二次项log比值导数、完整交叉cov与明确CI规则；仅合成合同，不作为历史图/真实换源验收"
+    },
+    "ch7_source_entry": {
+      "path": "scripts/test_ch7_source_entry_20261111.R",
+      "lang": "R",
+      "function": "test_ch7_source_entry_20261111",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "ch7_step_chain": {
+      "path": "scripts/test_ch7_step_chain_20261111.R",
+      "lang": "R",
+      "function": "test_ch7_step_chain_20261111",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
+    "ch7_model_figures": {
+      "path": "scripts/test_ch7_figures_20261111.R",
+      "lang": "R",
+      "function": "test_ch7_figures_20261111",
+      "args": [
+        "out_dir",
+        "skill_root"
+      ],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    }
+  },
+  "families": {
+    "APIM": {
+      "aliases": [],
+      "label_zh": "行动者-伙伴互依模型",
+      "summary": "可区分二元组的行动者与伙伴路径。",
+      "routes": [
+        "apim_v2_config",
+        "apim_v1_config",
+        "template_bundle",
+        "archived_replay"
+      ],
+      "code_status": "configurable",
+      "data_formats": [
+        "csv",
+        "dta",
+        "archived_dat"
+      ],
+      "docs": [
+        "APIM.md",
+        "references/apim-v2-implementation-acceptance.md",
+        "references/apim-v2-data-adapter.md",
+        "references/apim-paths.md",
+        "references/charls-apim-swap-v2.md",
+        "references/family-source-swap-contract.md"
+      ],
+      "acceptance_doc": "references/synthetic-acceptance.md",
+      "tests": [
+        "apim_v2_data_adapter",
+        "apim_v2_contract",
+        "apim_v1_contract",
+        "apim_native_bc_contract",
+        "apim_native_acceptance",
+        "charls_apim_swap",
+        "charls_swap_windows_runner_py"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "apim_v2_contract"
+        },
+        "native_synthetic": {
+          "status": "pass",
+          "source": "assets/native_acceptance_20261015.json",
+          "note": "10-15 回执记录的 6 个代码哈希中有 3 个早于当前代码；当前代码的原生合成验收需在 Windows 用 scripts/accept_apim_v2.R 重跑"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/APIM__CHARLS__20261112.json",
+          "note": "CHARLS 2011 横截面夫妻配对技术换源（社区聚类 MLR）"
+        },
+        "historical_replay": {
+          "status": "pass",
+          "source": "references/archived-replay-runtime.md",
+          "note": "仅归档 DAT/INP 数值回放；上游行身份来源未闭合"
+        }
+      },
+      "freshness_files": [
+        "scripts/workflow.R",
+        "scripts/apim_v2_config.R",
+        "scripts/apim_v2_data_adapter.R",
+        "scripts/apim_v2_models.R",
+        "scripts/apim_v2_runtime.R",
+        "scripts/results.R"
+      ],
+      "thesis_refs": [
+        "第四章"
+      ],
+      "gaps": []
+    },
+    "APIMeM": {
+      "aliases": [],
+      "label_zh": "APIM 中介模型",
+      "summary": "在 APIM 中加入成员中介变量（a/b 路径与间接效应）。",
+      "routes": [
+        "apim_v2_config",
+        "apim_v1_config",
+        "template_bundle",
+        "archived_replay"
+      ],
+      "code_status": "configurable",
+      "data_formats": [
+        "csv",
+        "dta",
+        "archived_dat"
+      ],
+      "docs": [
+        "APIM.md",
+        "references/apim-v2-implementation-acceptance.md",
+        "references/effect-extraction-and-testing-families.md",
+        "references/charls-apim-swap-v2.md",
+        "references/family-source-swap-contract.md"
+      ],
+      "acceptance_doc": "references/synthetic-acceptance.md",
+      "tests": [
+        "apim_v2_data_adapter",
+        "apim_v2_contract",
+        "apim_v1_contract",
+        "apim_native_bc_contract",
+        "apim_native_acceptance",
+        "charls_apim_swap",
+        "charls_swap_windows_runner_py"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "apim_v2_contract"
+        },
+        "native_synthetic": {
+          "status": "pass",
+          "source": "assets/native_acceptance_20261015.json",
+          "note": "10-15 回执记录的 6 个代码哈希中有 3 个早于当前代码；当前代码的原生合成验收需在 Windows 用 scripts/accept_apim_v2.R 重跑"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/APIMeM__CHARLS__20261112.json",
+          "note": "CHARLS 2011 横截面夫妻配对技术换源（社区聚类 MLR；横截面间接关联，不作因果中介推断）"
+        },
+        "historical_replay": {
+          "status": "pass",
+          "source": "references/archived-replay-runtime.md",
+          "note": "仅归档 DAT/INP 数值回放"
+        }
+      },
+      "freshness_files": [
+        "scripts/workflow.R",
+        "scripts/apim_v2_config.R",
+        "scripts/apim_v2_data_adapter.R",
+        "scripts/apim_v2_models.R",
+        "scripts/apim_v2_runtime.R",
+        "scripts/results.R"
+      ],
+      "thesis_refs": [
+        "第四章"
+      ],
+      "gaps": []
+    },
+    "APIMoM": {
+      "aliases": [],
+      "label_zh": "APIM 调节模型",
+      "summary": "成对或共享的连续/二分/多分类调节变量与乘积路径。",
+      "routes": [
+        "apim_v2_config",
+        "apim_v1_config",
+        "template_bundle",
+        "archived_replay"
+      ],
+      "code_status": "configurable",
+      "data_formats": [
+        "csv",
+        "dta",
+        "archived_dat"
+      ],
+      "docs": [
+        "APIM.md",
+        "references/apim-v2-implementation-acceptance.md",
+        "references/binary-observed-interaction-computation.md",
+        "references/charls-apim-moderated-swap-v1.md",
+        "references/family-source-swap-contract.md"
+      ],
+      "acceptance_doc": "references/synthetic-acceptance.md",
+      "tests": [
+        "apim_v2_contract",
+        "apim_v1_contract",
+        "apim_native_bc_contract",
+        "apim_native_acceptance",
+        "charls_apim_moderated_swap"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "apim_v2_contract"
+        },
+        "native_synthetic": {
+          "status": "pass",
+          "source": "assets/native_acceptance_20261015.json",
+          "note": "10-15 回执记录的 6 个代码哈希中有 3 个早于当前代码；当前代码的原生合成验收需在 Windows 用 scripts/accept_apim_v2.R 重跑"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/APIMoM__CHARLS__20261115.json",
+          "note": "CHARLS 2011 夫妻宽表追加经核实的住户城乡调节变量（h1rural，社区聚类 MLR），通过独立公式复算与全列改名重排不变性核验"
+        },
+        "historical_replay": {
+          "status": "pass",
+          "source": "references/archived-replay-runtime.md",
+          "note": "仅归档 DAT/INP 数值回放"
+        }
+      },
+      "freshness_files": [
+        "scripts/workflow.R",
+        "scripts/apim_v2_config.R",
+        "scripts/apim_v2_data_adapter.R",
+        "scripts/apim_v2_models.R",
+        "scripts/apim_v2_runtime.R",
+        "scripts/results.R"
+      ],
+      "thesis_refs": [
+        "第四章"
+      ],
+      "gaps": []
+    },
+    "APIMeMoM": {
+      "aliases": [
+        "moderated APIMeM"
+      ],
+      "label_zh": "有调节的 APIM 中介",
+      "summary": "条件间接效应；moderated_paths 取 b（默认）、a 或 ab，直接路径不调节。",
+      "routes": [
+        "apim_v2_config",
+        "template_bundle",
+        "archived_replay"
+      ],
+      "code_status": "configurable",
+      "data_formats": [
+        "csv",
+        "dta",
+        "archived_dat"
+      ],
+      "docs": [
+        "APIM.md",
+        "references/apim-v2-implementation-acceptance.md",
+        "references/charls-apim-moderated-swap-v1.md",
+        "references/family-source-swap-contract.md"
+      ],
+      "acceptance_doc": "references/apim-v2-implementation-acceptance.md",
+      "tests": [
+        "apim_v2_contract",
+        "apim_v1_contract",
+        "apim_native_bc_contract",
+        "charls_apim_moderated_swap"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "apim_v2_contract"
+        },
+        "native_synthetic": {
+          "status": "pass",
+          "source": "references/apim-v2-implementation-acceptance.md",
+          "note": "a 与 ab 路径为后加"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/APIMeMoM__CHARLS__20261115.json",
+          "note": "CHARLS 2011 夫妻宽表运行 moderated_paths a/b/ab 三模型（h1rural 住户城乡调节，社区聚类 MLR），通过独立公式复算与全列改名重排不变性核验"
+        },
+        "historical_replay": {
+          "status": "pass",
+          "source": "references/archived-replay-runtime.md",
+          "note": "历史模型只有 b 路径"
+        }
+      },
+      "freshness_files": [
+        "scripts/apim_v2_config.R",
+        "scripts/apim_v2_data_adapter.R",
+        "scripts/apim_v2_models.R",
+        "scripts/apim_v2_runtime.R",
+        "scripts/results.R"
+      ],
+      "thesis_refs": [
+        "第四章"
+      ],
+      "gaps": []
+    },
+    "MED": {
+      "aliases": [
+        "mediation"
+      ],
+      "label_zh": "中介模型（单人）",
+      "summary": "单人观测变量中介、bootstrap 置信区间。",
+      "routes": [
+        "template_bundle"
+      ],
+      "code_status": "template",
+      "data_formats": [
+        "csv",
+        "dta"
+      ],
+      "docs": [
+        "references/mediation-moderation-workflow.md",
+        "references/chapter5-replay-map.md",
+        "references/family-source-swap-contract.md"
+      ],
+      "acceptance_doc": "references/mediation-moderation-workflow.md",
+      "tests": [
+        "ch5_mediation_moderation_synthetic",
+        "ch5_templates_extended",
+        "ch5_native_synthetic"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "ch5_templates_extended",
+          "note": "合成数据：生成 INP/DAT 并核约束代数，不调用 Mplus，不说明引擎接受或收敛；反事实二值模板另由 ch5_mediation_moderation_synthetic 覆盖；同一合成数据的 original / renamed_reordered 两轮各编译42个 INP，反向映射后语义一致；分别拒绝只改 name*/var* 一侧、NAMES/DAT 错序或缺列、旧 DATA 文件及不支持的 DEFINE 语法。两轮仍不调用 Mplus"
+        },
+        "native_synthetic": {
+          "status": "pass",
+          "source": "assets/native_acceptance_20261115.json",
+          "note": "Windows RStudio + ClaudeR + Mplus 9 跑通线性与反事实中介代表模型（BOOTSTRAP=1000），正常收敛且约束代数与打印参数一致"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/MED__CHARLS__20261115.json",
+          "note": "Harmonized CHARLS 2011 经 source_spec 准备并编译 [[init]] 线性中介模板（BOOTSTRAP=1000），original 与改名重排两轮估计值及标准误一致；数据准备代码 scripts/source_spec.R 不在本回执的新鲜度追踪范围内（freshness_files 不含它），数据身份由 data_sha256 锁定"
+        },
+        "historical_replay": {
+          "status": "archived_readback_only",
+          "source": "references/chapter5-replay-map.md",
+          "note": "读回 1,922 个现用输出并由 .gh5 重算区间，与附表及论文附录逐格一致；新鲜 Mplus 估计为 0"
+        }
+      },
+      "freshness_files": [
+        "scripts/ch5_mediation_moderation.R",
+        "scripts/ch5_synthetic_data.R",
+        "assets/ch5/linear_mediation_template.txt",
+        "assets/ch5/counterfactual_mediation_template.txt"
+      ],
+      "thesis_refs": [
+        "第五章"
+      ],
+      "gaps": []
+    },
+    "MOD": {
+      "aliases": [
+        "moderation"
+      ],
+      "label_zh": "调节模型（单人）",
+      "summary": "单人观测变量调节与简单斜率。",
+      "routes": [
+        "r_glm_moderation"
+      ],
+      "code_status": "configurable",
+      "data_formats": [
+        "csv",
+        "dta"
+      ],
+      "docs": [
+        "references/mediation-moderation-workflow.md",
+        "references/chapter5-replay-map.md",
+        "references/family-source-swap-contract.md"
+      ],
+      "acceptance_doc": "references/mediation-moderation-workflow.md",
+      "tests": [
+        "ch5_mediation_moderation_synthetic",
+        "ch5_moderation_route"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "ch5_moderation_route",
+          "note": "合成数据：配置校验、单/多 focal 完整交叉公式（无需预乘 px.*）、拟合、连续与三分类简单斜率（默认 cluster_HC0、完整 model 及历史复现专用 historical_ch5 协方差模式，对重新中心化/重设参照类的拟合逐位一致）、显式 moderator_labels 与 Cairo 绘图；不调用 Mplus"
+        },
+        "native_synthetic": {
+          "status": "not_applicable",
+          "note": "静态调节只在 R 中拟合，没有 Mplus 引擎步骤"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/MOD__CFPS__20261115.json",
+          "note": "CFPS 三套样本经 r_glm_moderation 路线重跑联合与逐一规格及简单斜率（不含预乘 px.* 列，协方差模式按层显式声明），五层 13,687 项对锁定历史输出及附表按印刷精度逐格一致（最大绝对差 < 5e-4）"
+        },
+        "historical_replay": {
+          "status": "pass",
+          "source": "references/chapter5-replay-map.md",
+          "note": "在 Mac 用 R 重新拟合；联合与逐一两套规格对附表及历史输出逐格一致"
+        }
+      },
+      "freshness_files": [
+        "scripts/ch5_mediation_moderation.R",
+        "scripts/ch5_moderation_route.R"
+      ],
+      "thesis_refs": [
+        "第五章"
+      ],
+      "gaps": []
+    },
+    "MODMED": {
+      "aliases": [
+        "moderated mediation"
+      ],
+      "label_zh": "有调节的中介（单人）",
+      "summary": "条件间接效应与多组比较。",
+      "routes": [
+        "template_bundle"
+      ],
+      "code_status": "template",
+      "data_formats": [
+        "csv",
+        "dta"
+      ],
+      "docs": [
+        "references/mediation-moderation-workflow.md",
+        "references/chapter5-replay-map.md",
+        "references/family-source-swap-contract.md"
+      ],
+      "acceptance_doc": "references/mediation-moderation-workflow.md",
+      "tests": [
+        "ch5_mediation_moderation_synthetic",
+        "ch5_templates_extended",
+        "ch5_native_synthetic"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "ch5_templates_extended",
+          "note": "合成数据：生成 INP/DAT 并核约束代数，不调用 Mplus，不说明引擎接受或收敛；三分类 W 的效应编码取值与分样本子样本量逐文件核对；同一合成数据的 original / renamed_reordered 两轮各编译42个 INP，反向映射后语义一致；分别拒绝只改 name*/var* 一侧、NAMES/DAT 错序或缺列、旧 DATA 文件及不支持的 DEFINE 语法。两轮仍不调用 Mplus"
+        },
+        "native_synthetic": {
+          "status": "pass",
+          "source": "assets/native_acceptance_20261115.json",
+          "note": "Windows RStudio + ClaudeR + Mplus 9 跑通多组连续调节与三分类调节有调节中介代表模型（BOOTSTRAP=1000），正常收敛且组差/加权平均约束一致"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/MODMED__CHARLS__20261115.json",
+          "note": "Harmonized CHARLS 2011 经 source_spec 准备并编译多组有调节中介 [[init]] 模板（城乡分组、自评健康调节，BOOTSTRAP=1000），改名重排不变；数据准备代码 scripts/source_spec.R 不在本回执的新鲜度追踪范围内（freshness_files 不含它），数据身份由 data_sha256 锁定"
+        },
+        "historical_replay": {
+          "status": "archived_readback_only",
+          "source": "references/chapter5-replay-map.md",
+          "note": "读回 1,922 个现用输出并由 .gh5 重算区间，与附表及论文附录逐格一致；新鲜 Mplus 估计为 0"
+        }
+      },
+      "freshness_files": [
+        "scripts/ch5_mediation_moderation.R",
+        "scripts/ch5_synthetic_data.R",
+        "assets/ch5/moderated_mediation_mg_template.txt",
+        "assets/ch5/moderated_mediation_cat_template.txt"
+      ],
+      "thesis_refs": [
+        "第五章"
+      ],
+      "gaps": [
+        "三分类 W 模板按样本分别拟合（USEOBSERVATIONS）；三分类 W 与 GROUPING 多组同时出现的模板尚无"
+      ]
+    },
+    "LPA_LCA": {
+      "aliases": [
+        "LPA",
+        "LCA"
+      ],
+      "label_zh": "潜剖面/潜类别分析",
+      "summary": "单期类别枚举、类别命名与后验分类；第七章为四连续加两分类的混合指标。",
+      "routes": [
+        "ch7_source_config",
+        "mplus_object_syntax",
+        "template_bundle"
+      ],
+      "code_status": "configurable",
+      "data_formats": [
+        "csv",
+        "dta",
+        "archived_dat"
+      ],
+      "docs": [
+        "references/lpa-lca-workflow.md",
+        "references/chapter7-replay-map.md",
+        "references/chapter7-source-variable-contract-20261104.md",
+        "references/family-source-swap-contract.md",
+        "references/chapter7-source-entry-20261111.md",
+        "references/chapter7-step-chain-20261111.md",
+        "references/chapter7-model-figures-20261111.md"
+      ],
+      "acceptance_doc": "references/chapter7-replay-map.md",
+      "tests": [
+        "ch7_mixture_compile",
+        "ch7_syntax_boundaries",
+        "ch7_mixture_tools",
+        "ch7_source_entry",
+        "ch7_model_figures"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "ch7_source_entry",
+          "note": "统一配置覆盖CSV/DTA源、变量改名重排、波次数、K和角色组合；自动Step-3及模型图adapter另有独立合成CI。只编译，不代替原生引擎验收"
+        },
+        "native_synthetic": {
+          "status": "pass",
+          "source": "assets/native_acceptance_20261115.json",
+          "note": "Windows RStudio + ClaudeR + Mplus 9 完成纯连续 LPA、纯二分类 LCA、混合指标 LPA、四期不变测量 Step-1、直接 MS-LTA 及新鲜 Step-1→Step-3 链原生验收"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/LPA_LCA__CHARLS__20261115.json",
+          "note": "Harmonized CHARLS 基线65岁及以上队列经 ch7_source_config 编译并由 Windows Mplus 9 估计单期混合指标剖面（3连续+2二分类），源列改名重排不变"
+        },
+        "historical_replay": {
+          "status": "pass",
+          "source": "references/chapter7-replay-map.md",
+          "note": "2026-11-10 历史输入新鲜重估：24/24 单期枚举模型按打印精度一致，保留诊断及两次旧超时；只覆盖原第七章混合指标，不证明纯分类 LCA 或当前编译器的新源原生验收"
+        }
+      },
+      "freshness_files": [
+        "scripts/ch7_mixture_syntax.R",
+        "scripts/ch7_mixture_tools.R",
+        "scripts/test_ch7_mixture_family_20261105.R",
+        "scripts/ch7_source_entry_20261111.R",
+        "scripts/ch7_step_chain_20261111.R",
+        "scripts/ch7_figures_20261111.R",
+        "scripts/test_ch7_source_entry_20261111.R",
+        "scripts/test_ch7_step_chain_20261111.R",
+        "scripts/test_ch7_figures_20261111.R",
+        "scripts/test_ch7_syntax_boundaries_20261113.R"
+      ],
+      "thesis_refs": [
+        "第七章"
+      ],
+      "gaps": [
+        "新源测量目前支持连续量和0/1二分类，各波同K；多分类/逐波不同K不自动编译",
+        "类别语义和最终K必须显式声明，工具不代选、不自动重标类别"
+      ]
+    },
+    "LTA": {
+      "aliases": [],
+      "label_zh": "潜转变分析",
+      "summary": "测量不变、转移概率与三步法 Step-3。",
+      "routes": [
+        "ch7_source_config",
+        "mplus_object_syntax",
+        "template_bundle"
+      ],
+      "code_status": "configurable",
+      "data_formats": [
+        "csv",
+        "dta",
+        "archived_dat"
+      ],
+      "docs": [
+        "references/lta-workflow.md",
+        "references/chapter7-replay-map.md",
+        "references/chapter7-source-variable-contract-20261104.md",
+        "references/family-source-swap-contract.md",
+        "references/chapter7-source-entry-20261111.md",
+        "references/chapter7-step-chain-20261111.md",
+        "references/chapter7-model-figures-20261111.md"
+      ],
+      "acceptance_doc": "references/chapter7-replay-map.md",
+      "tests": [
+        "ch7_mixture_compile",
+        "ch7_syntax_boundaries",
+        "ch7_mixture_tools",
+        "ch7_source_entry",
+        "ch7_model_figures",
+        "ch7_step_chain"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "ch7_source_entry",
+          "note": "统一配置覆盖CSV/DTA源、变量改名重排、波次数、K和角色组合；自动Step-3及模型图adapter另有独立合成CI。只编译，不代替原生引擎验收"
+        },
+        "native_synthetic": {
+          "status": "pass",
+          "source": "assets/native_acceptance_20261115.json",
+          "note": "Windows RStudio + ClaudeR + Mplus 9 完成纯连续 LPA、纯二分类 LCA、混合指标 LPA、四期不变测量 Step-1、直接 MS-LTA 及新鲜 Step-1→Step-3 链原生验收"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/LTA__CHARLS__20261115.json",
+          "note": "Harmonized CHARLS 四期（2011–2018）基线65岁及以上队列经 ch7_source_config 完成新鲜 Step-1 测量不变模型与自动提取打印 logit 的 Step-3 LTA 估计，改名重排不变"
+        },
+        "historical_replay": {
+          "status": "pending",
+          "source": "references/chapter7-replay-map.md",
+          "note": "2026-11-10 历史输入新鲜重估：测量/普通LTA范围4/5打印一致；MI_4W_FREE最终TIMEOUT、已结算且不重试，故未声明全家族通过。此 pending 表示完整通过未成立，不表示尚有已授权待启动模型"
+        }
+      },
+      "freshness_files": [
+        "scripts/ch7_mixture_syntax.R",
+        "scripts/ch7_mixture_tools.R",
+        "scripts/test_ch7_mixture_family_20261105.R",
+        "scripts/ch7_source_entry_20261111.R",
+        "scripts/ch7_step_chain_20261111.R",
+        "scripts/ch7_figures_20261111.R",
+        "scripts/test_ch7_source_entry_20261111.R",
+        "scripts/test_ch7_step_chain_20261111.R",
+        "scripts/test_ch7_figures_20261111.R",
+        "scripts/test_ch7_syntax_boundaries_20261113.R"
+      ],
+      "thesis_refs": [
+        "第七章"
+      ],
+      "gaps": [
+        "新源测量目前支持连续量和0/1二分类，各波同K；多分类/逐波不同K不自动编译",
+        "类别语义和最终K必须显式声明，工具不代选、不自动重标类别"
+      ]
+    },
+    "MS_LTA": {
+      "aliases": [
+        "MS-LTA",
+        "mover-stayer LTA"
+      ],
+      "label_zh": "动静潜转变分析",
+      "summary": "G(2) mover/stayer 结构、有限 logit 与精确约束的区分。",
+      "routes": [
+        "ch7_source_config",
+        "mplus_object_syntax",
+        "template_bundle"
+      ],
+      "code_status": "configurable",
+      "data_formats": [
+        "csv",
+        "dta",
+        "archived_dat"
+      ],
+      "docs": [
+        "references/ms-lta-workflow.md",
+        "references/chapter7-replay-map.md",
+        "references/chapter7-source-variable-contract-20261104.md",
+        "references/family-source-swap-contract.md",
+        "references/chapter7-source-entry-20261111.md",
+        "references/chapter7-step-chain-20261111.md",
+        "references/chapter7-model-figures-20261111.md"
+      ],
+      "acceptance_doc": "references/ms-lta-workflow.md",
+      "tests": [
+        "ch7_mixture_compile",
+        "ch7_syntax_boundaries",
+        "ch7_mixture_tools",
+        "ch7_source_entry",
+        "ch7_model_figures",
+        "ch7_step_chain"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "ch7_source_entry",
+          "note": "统一配置覆盖CSV/DTA源、变量改名重排、波次数、K和角色组合；自动Step-3及模型图adapter另有独立合成CI。只编译，不代替原生引擎验收"
+        },
+        "native_synthetic": {
+          "status": "pass",
+          "source": "assets/native_acceptance_20261115.json",
+          "note": "Windows RStudio + ClaudeR + Mplus 9 完成纯连续 LPA、纯二分类 LCA、混合指标 LPA、四期不变测量 Step-1、直接 MS-LTA 及新鲜 Step-1→Step-3 链原生验收"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/MS_LTA__CHARLS__20261115.json",
+          "note": "Harmonized CHARLS 四期（2011–2018）基线65岁及以上队列由新鲜 Step-1 输出自动编译并估计 G(2) Mover-Stayer LTA Step-3，改名重排不变"
+        },
+        "historical_replay": {
+          "status": "pass",
+          "source": "references/chapter7-replay-map.md",
+          "note": "2026-11-10 两个历史Step-3输入新鲜重估打印一致；保留两期模型自动固定参数诊断，只复现归档输入，不证明新的Step-1→分类误差→Step-3完整链或真实换源验收"
+        }
+      },
+      "freshness_files": [
+        "scripts/ch7_mixture_syntax.R",
+        "scripts/ch7_mixture_tools.R",
+        "scripts/test_ch7_mixture_family_20261105.R",
+        "scripts/ch7_source_entry_20261111.R",
+        "scripts/ch7_step_chain_20261111.R",
+        "scripts/ch7_figures_20261111.R",
+        "scripts/test_ch7_source_entry_20261111.R",
+        "scripts/test_ch7_step_chain_20261111.R",
+        "scripts/test_ch7_figures_20261111.R",
+        "scripts/test_ch7_syntax_boundaries_20261113.R"
+      ],
+      "thesis_refs": [
+        "第七章"
+      ],
+      "gaps": [
+        "新源测量目前支持连续量和0/1二分类，各波同K；多分类/逐波不同K不自动编译",
+        "类别语义和最终K必须显式声明，工具不代选、不自动重标类别",
+        "stayer为有限logit近似，不能称精确不转移；总体转移与给定G条件转移分别声明"
+      ]
+    },
+    "PP_LGCM": {
+      "aliases": [
+        "PP-LGCM"
+      ],
+      "label_zh": "平行过程潜增长模型",
+      "summary": "多过程潜增长、潜交互与多重插补；CFPS 与 CHARLS 两条数据线。skill 提供执行层与验收规则，模型规格在研究项目里。",
+      "routes": [
+        "external_project",
+        "template_bundle",
+        "mplus_object_mapping"
+      ],
+      "code_status": "template",
+      "data_formats": [
+        "csv",
+        "dta",
+        "archived_dat",
+        "in_memory"
+      ],
+      "docs": [
+        "references/pp-lgcm-worked-example.md",
+        "references/pp-lgcm-source-variable-mapping.md",
+        "references/pp-lgcm-document-reconciliation.md",
+        "references/latent-product-full-mi.md",
+        "references/mac-windows-remote.md",
+        "references/family-source-swap-contract.md"
+      ],
+      "acceptance_doc": "references/cfps-acceptance.md",
+      "tests": [
+        "rstudio_queue_admission_py",
+        "pp_lgcm_compile"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "pp_lgcm_compile",
+          "note": "只覆盖固定时间双过程协变型 LGCM 的换名、换序编译，不估计"
+        },
+        "native_synthetic": {
+          "status": "pass",
+          "source": "assets/native_acceptance_20261115.json",
+          "note": "Windows RStudio + ClaudeR + Mplus 9 跑通双过程线性/二次/分段 3 组形状的 original 与改名重排一致性及改值敏感性共 7 个模型"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/PP_LGCM__CHARLS__20261126.json",
+          "note": "Harmonized CHARLS 四期（2011–2018）抑郁与自评健康双过程协变型潜增长换源（MLR），通过源列改名重排一致性核验"
+        },
+        "historical_replay": {
+          "status": "pending"
+        }
+      },
+      "freshness_files": [
+        "scripts/run_rstudio_mplus_batch.R",
+        "scripts/durable_mplus_worker.py",
+        "scripts/growth_time_basis.R",
+        "scripts/model_mapping.R"
+      ],
+      "thesis_refs": [
+        "PP-LGCM 稿表 4.2.1、4.3.1、4.4.2.1"
+      ],
+      "gaps": [
+        "parallel_growth_model_syntax() 只编译固定时间的双过程协变型 LGCM；自由载荷、跨过程定向路径、观测残差相关、交互与多重插补仍要外部已审规格，历史生产脚本在论文工作区",
+        "schema-2 配置编译器只接受 APIM 系家族，PP-LGCM 不能走该通道"
+      ]
+    },
+    "OTHER_GROWTH": {
+      "aliases": [],
+      "label_zh": "其他增长模型",
+      "summary": "手写 ANALYSIS 的 mplusObject 加换名映射；不规则时间载荷由 growth_model_syntax() 写成 Mplus 增长语句。",
+      "routes": [
+        "mplus_object_mapping"
+      ],
+      "code_status": "template",
+      "data_formats": [
+        "csv",
+        "dta",
+        "in_memory"
+      ],
+      "docs": [
+        "references/reusable-models.md",
+        "references/cross-dataset-migration.md",
+        "references/family-source-swap-contract.md"
+      ],
+      "acceptance_doc": "references/reusable-models.md",
+      "tests": [
+        "other_growth_compile",
+        "other_growth_native"
+      ],
+      "evidence": {
+        "synthetic_compile": {
+          "status": "pass",
+          "source": "other_growth_compile"
+        },
+        "native_synthetic": {
+          "status": "pass",
+          "source": "assets/native_acceptance_20261115.json",
+          "note": "Windows RStudio + ClaudeR + Mplus 9 跑通 scripts/test_other_growth_native_20261105.R 全部 5 个模型（线性 A/B/C、二次、分段）"
+        },
+        "real_data_swap": {
+          "status": "pass",
+          "source": "assets/real_data_receipts/OTHER_GROWTH__CHARLS__20261115.json",
+          "note": "Harmonized CHARLS 四期（2011–2018）不规则波次间隔潜增长换源（MLR），通过源列改名重排一致性核验"
+        },
+        "historical_replay": {
+          "status": "not_applicable"
+        }
+      },
+      "freshness_files": [
+        "scripts/model_mapping.R",
+        "scripts/growth_time_basis.R",
+        "scripts/mplus_workflow.R"
+      ],
+      "thesis_refs": [],
+      "gaps": [
+        "growth_model_syntax() 只写单一过程的增长因子；固定时间的双过程协变型模型见 PP_LGCM 的 parallel_growth_model_syntax()，跨过程定向路径、交互、分类结果仍需手写 MODEL"
+      ]
+    }
+  }
+}

@@ -34,7 +34,7 @@ actual NAMES order, USEVARIABLES, KNOWNCLASS and normalized slot map together.
 
 The corrected parent then terminated normally, but an education-specific
 `mixed > 0` reader assertion failed: urban residence was constant within all
-432 communities. Preserve the original error receipt, verify the unchanged
+`见本机证据 <r1d-interaction-template-community-count>` communities. Preserve the original error receipt, verify the unchanged
 input/output hashes, fix the group-column lookup and reader assertion, and
 read back the existing parent output. The parent was not re-estimated.
 Four dependent pilot calls then completed the bounded five-call pilot.
@@ -52,10 +52,10 @@ Earlier `local-1` SMOKE/GUARD JSON files were hand-written task summaries,
 not executable harness evidence. Preserve and label that limitation; do not
 retroactively claim a formal PASS. The recovery used the real native smoke,
 raw wrapper outputs, `pre-submit`, actual job registration and terminal
-archival. For example the native smoke evidence was
-`c26a78d3-a776-40d5-a2e4-728524764cd5`; the resumed pilot's original job was
-`61bdcf8b`. Those identifiers describe this case, not reusable admission for
-another session. Formal delivery must use an actual `completion-check`.
+archival. The public aliases `NATIVE_SMOKE_A` and `PILOT_JOB_A` identify that case
+without exposing its original local evidence or job identifiers. The original
+receipts and mapping remain local; these aliases are not reusable admission
+for another session. Formal delivery must use an actual `completion-check`.
 
 Source entry scripts with `local=TRUE`. The resumed pilot, new working MI and
 full-family job exposed native progress with the same original job IDs; no
@@ -67,3 +67,19 @@ assuming a single executable basename.
 ## Delivery gate
 
 Hold publication when prose, labels, or diagnostics disagree with the executed input. Rebuild a new package namespace, include the semantic audit and calibration receipt, run the public replay without participant data, split large blobs below the observed proxy limit, and anonymously read back every part. Keep the held candidate and its error record; never overwrite it or treat a previous `LOCAL_DELIVERY_READY` file as sufficient after semantic findings.
+
+## Numerical starts in overall and class-specific blocks
+
+Track the current model block before changing a starting value. `%OVERALL%`
+is not the first known class: the same `sy ON sxiz` statement may occur in the
+overall block and again in each of the two class blocks. Initialize the class
+context as unset and change it only at an explicit `%cg#1%` or `%cg#2%` header.
+Counting all three statements as group terms incorrectly rejects a valid
+two-group input; rewriting the overall term as class 1 is also incorrect.
+
+The SD MI22 preparation used this distinction to generate two bounded,
+predeclared starting-point candidates from saved inputs and a verified
+neighbouring MI solution. Input shape after removing titles and numerical
+starts, data identity, estimator, constraints, integration, seed and stopping
+criteria were retained. Preparing these inputs makes no new estimate and does
+not turn the original timeout or 21/40 prefix into complete MI inference.
