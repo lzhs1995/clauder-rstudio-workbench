@@ -588,8 +588,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "assets/native_acceptance_20261015.json",
-          "note": "10-15 回执记录的 6 个代码哈希中有 3 个早于当前代码；当前代码的原生合成验收需在 Windows 用 scripts/accept_apim_v2.R 重跑"
+          "source": "assets/native_acceptance_20261210.json",
+          "note": "12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 2 个 APIM 模型，加完整模板 2 个，共 10 个，全部原生拟合并通过独立公式校验；单槽与双槽基准（8 个模型）被内存闸拒绝未跑，并发结论仍看 PR #64 的原生验收记录"
         },
         "real_data_swap": {
           "status": "pass",
@@ -655,8 +655,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "assets/native_acceptance_20261015.json",
-          "note": "10-15 回执记录的 6 个代码哈希中有 3 个早于当前代码；当前代码的原生合成验收需在 Windows 用 scripts/accept_apim_v2.R 重跑"
+          "source": "assets/native_acceptance_20261210.json",
+          "note": "12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 2 个 APIMeM 模型，共 8 个，全部原生拟合并通过独立公式校验；单槽与双槽基准（8 个模型）被内存闸拒绝未跑，并发结论仍看 PR #64 的原生验收记录"
         },
         "real_data_swap": {
           "status": "pass",
@@ -720,8 +720,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "assets/native_acceptance_20261015.json",
-          "note": "10-15 回执记录的 6 个代码哈希中有 3 个早于当前代码；当前代码的原生合成验收需在 Windows 用 scripts/accept_apim_v2.R 重跑"
+          "source": "assets/native_acceptance_20261210.json",
+          "note": "12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 3 个 APIMoM 模型（连续/二分/多分类调节），共 12 个，全部原生拟合并通过独立公式校验；单槽与双槽基准（8 个模型）被内存闸拒绝未跑，并发结论仍看 PR #64 的原生验收记录"
         },
         "real_data_swap": {
           "status": "pass",
@@ -784,8 +784,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "references/apim-v2-implementation-acceptance.md",
-          "note": "a 与 ab 路径为后加"
+          "source": "assets/native_acceptance_20261210.json",
+          "note": "12-10 重跑覆盖默认 b 路径：四个根各 3 个 APIMeMoM 模型（连续/二分/多分类调节），共 12 个，全部原生拟合并通过独立校验；a 与 ab 路径的原生记录见 references/apim-v2-implementation-acceptance.md；单槽与双槽基准未跑"
         },
         "real_data_swap": {
           "status": "pass",

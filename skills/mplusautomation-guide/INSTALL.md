@@ -13,5 +13,7 @@
 无需重装 ClaudeR、修改 MCP 配置或关闭 RStudio。Mplus 引擎须另行合法安装。
 
 `RELEASE_MANIFEST_20261004.json` 是保留的历史快照，不是当前版本的清单。
-本次 APIM 数值验收摘要在 `assets/native_acceptance_20261015.json`；其代码
-哈希只覆盖列出的实现文件，不代表其他模型家族也接受过相同测试。
+本次 APIM 数值验收摘要在 `assets/native_acceptance_20261210.json`（当前代码重跑，
+42 个模型原生拟合与独立校验通过，单槽与双槽基准未跑）；10-15 的旧回执
+`assets/native_acceptance_20261015.json` 保留作历史。回执的代码哈希只覆盖
+列出的实现文件，不代表其他模型家族也接受过相同测试。

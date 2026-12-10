@@ -1,0 +1,176 @@
+{
+  "acceptance_date": "2026-12-10",
+  "status": "PASS_FIT_AND_VALIDATION_BENCHMARK_NOT_RUN",
+  "execution_chain": "Windows Rscript (R 4.5.2, run through the xdev remote runner, not RStudio/ClaudeR) -> MplusAutomation -> Mplus.exe",
+  "entry": "scripts/accept_apim_v2.R (stages prepare, matrix, templates, benchmark) with the independent validators",
+  "engine": "Mplus VERSION 9",
+  "engine_sha256": "0d48e39409a7a445bd5666017f7492df29607bf28448d3ea8e00bbb64dd66b51",
+  "R": "R version 4.5.2 (2025-10-31 ucrt)",
+  "MplusAutomation": "1.2",
+  "python": "Python 3.14.3",
+  "started_utc": "2026-12-10T17:21:27Z",
+  "finished_utc": "2026-12-10T17:32:01Z",
+  "stages": {
+    "matrix": "PASS",
+    "templates": "PASS",
+    "benchmark": "ERROR: Declared memory reservation is below the measured worker-plus-engine peak with margin"
+  },
+  "families_covered": [
+    "APIM",
+    "APIMeM",
+    "APIMoM",
+    "APIMeMoM (moderated_paths = \"b\")"
+  ],
+  "configured_models": 40,
+  "template_models": 2,
+  "performance_models": 8,
+  "total_models_expected": 50,
+  "total_models_executed": 42,
+  "effects_checked": 1192,
+  "inference_modes": [
+    "COMPLEX_MLR",
+    "ML_row_BC_1000"
+  ],
+  "datasets": "Two independent synthetic datasets with changed values, names, IDs and member order",
+  "roots": {
+    "A_MLR": {
+      "expected_models": 10,
+      "models": 10,
+      "executed": 10,
+      "independent_status": "PASS",
+      "effects_checked": 296,
+      "max_formula_error": 3.90000000627388e-08,
+      "root_ok": true
+    },
+    "A_BC": {
+      "expected_models": 10,
+      "models": 10,
+      "executed": 10,
+      "independent_status": "PASS",
+      "effects_checked": 296,
+      "max_formula_error": 3.90000000627388e-08,
+      "root_ok": true
+    },
+    "B_MLR": {
+      "expected_models": 10,
+      "models": 10,
+      "executed": 10,
+      "independent_status": "PASS",
+      "effects_checked": 296,
+      "max_formula_error": 5.00000000291934e-08,
+      "root_ok": true
+    },
+    "B_BC": {
+      "expected_models": 10,
+      "models": 10,
+      "executed": 10,
+      "independent_status": "PASS",
+      "effects_checked": 296,
+      "max_formula_error": 5.00000000291934e-08,
+      "root_ok": true
+    },
+    "complete_template": {
+      "expected_models": 2,
+      "models": 2,
+      "executed": 2,
+      "independent_status": "PASS",
+      "effects_checked": 8,
+      "max_formula_error": 0,
+      "root_ok": true
+    },
+    "benchmark_1": {
+      "expected_models": 4,
+      "models": null,
+      "executed": null,
+      "independent_status": null,
+      "effects_checked": null,
+      "max_formula_error": null,
+      "root_ok": false,
+      "benchmark_status": null,
+      "calls": null,
+      "overlap_pairs": null,
+      "max_overlap_seconds": null
+    },
+    "benchmark_2": {
+      "expected_models": 4,
+      "models": null,
+      "executed": null,
+      "independent_status": null,
+      "effects_checked": null,
+      "max_formula_error": null,
+      "root_ok": false,
+      "benchmark_status": null,
+      "calls": null,
+      "overlap_pairs": null,
+      "max_overlap_seconds": null
+    }
+  },
+  "resource_observations": {
+    "measurement_files": 42,
+    "max_peak_private_gib": 0.464241027832031,
+    "max_peak_rss_gib": 0.178352355957031,
+    "all_engine_measured_and_exited": false,
+    "limits": "Each value sums the worker R process and its Mplus child (conservative for the Mplus-only peak); it is the largest single-model value, not the whole-host peak while two benchmark slots overlap. At least one of the measurement files did not record the engine or its exit; the calibration file passed the validity check."
+  },
+  "code_sha256": {
+    "scripts/accept_apim_v2.R": "2cc105dc641de7f85a18a1dcbbbdf96594cf03bb935a1ee8c4b92ebf3a7fdab0",
+    "assets/example_config_v2.R": "aa7efeaa9035d8e8172e07f76c91fc5ddddd611036a2cdd8ddef7665cc3ea88a",
+    "scripts/workflow.R": "cb43b9cf003bdacf4f12e854a8970fd1caa425883f8662ad5ddaeb2c770ed569",
+    "scripts/results.R": "40d9d8f5375ebc5db2838078a4402c309498a923b5dd4739ef0c032940d4e63d",
+    "scripts/apim_v2_config.R": "23fef5a63cc04d85e1c47541c09f04916266a05f422b7cad09761613e82017ac",
+    "scripts/apim_v2_data_adapter.R": "85e2c1bfcebfff079376fd2e36f03099ef86d715032051fce27838beb983c472",
+    "scripts/apim_v2_models.R": "0bb86a06a35f5ee843f740fd41f283f0113e3216783efb132f4bcd78f13dd5f3",
+    "scripts/apim_v2_runtime.R": "f276c9e76313c7118cb01365aba6d0bb7284be5f68a2c468b6e6637a6ed8b04a",
+    "scripts/apim_v2_io.py": "5b8c0067c281e1f7849283dc2abe8a75aec1eeb8405bf9fb51472b551b8328b7",
+    "scripts/mplus_queue.py": "266157e44e7af77121271997ef097b73a0066d6a54bf099f67ab224fa3e4c535",
+    "scripts/mplus_queue_worker.R": "ba864ab52c2a4c39aba2be795479b6dad15340d08e8eace4400bc74546bf3131",
+    "scripts/apim_resource_monitor.py": "501d16b6c3ad3464266c99030831de51d4a962babd0b9ca19665d8bb47c607a4",
+    "scripts/process_ownership.py": "ef3ba9d37a61eed9f089de83eef08c4150908dcc82031f868e6f79f9c9f09408",
+    "scripts/compile_template_bundle.R": "5d81b4a97f68f3eae231eb2074db1e1bd5500618527dd24d0ad37c4efbba248e",
+    "scripts/validate_apim_v2_native.py": "3861eb0ea68f3655cc0a65874a4ea19397ba57ef07b19376b72edf66db7ff7e7",
+    "scripts/validate_benchmark.py": "4a0357bd4c417b1f1d1cdabd0121427fb214c2c868c63f43f1b9654e169b2bba",
+    "scripts/windows_memory.py": "d1a729b04d0a70c330ccc1b685ca57f31008aad8cf751c02c29b4e7ae5178521",
+    "scripts/host_measured.py": "af6d88d1fc11c2528759bdb210ce0bdc96107f213cf7ab6ea07c2ea8f1d74535"
+  },
+  "run_evidence": {
+    "summary_sha256": "2120d27277423aa56a1849e979d869664e5f1d619fa9406a596a7532defd2492",
+    "driver_sha256": "2be4c02ea1321938090b3abb4e186384a33a8ec7a1b1bb7bdef13e5e3fa3b39d",
+    "package_main_commit": "f166eacc657b5ed3e9998e35802f57248a089365"
+  },
+  "limits": [
+    "The concurrency benchmark was not run; this receipt covers native fit and independent validation of 42 models only",
+    "Not Chapter 4 historical-source reproduction",
+    "Not a scientific adoption decision",
+    "APIMeMoM moderated_paths \"a\" and \"ab\" are not part of this rerun; see references/apim-v2-implementation-acceptance.md",
+    "Configuration runner excludes categorical outcomes, latent interactions and general equality constraints",
+    "Native bootstrap RNG is not user controlled",
+    "R reported 50 or more warnings during the run; they were not reviewed one by one (independent validation passed)"
+  ],
+  "publication": "Reviewed pull request; the run summary and per-root artifacts stay in the local acceptance roots",
+  "benchmark": {
+    "status": "NOT_RUN",
+    "stage_status": "ERROR: Declared memory reservation is below the measured worker-plus-engine peak with margin",
+    "performance_models_started": 0,
+    "rule": "scripts/apim_v2_runtime.R requires max(calibration peak_private_gib, peak_rss_gib) * 1.25 <= resource.incremental_peak_gib",
+    "declared_incremental_peak_gib": 0.55,
+    "measured_max_single_model_peak_private_gib": 0.464241027832031,
+    "note": "The guard refused the one-slot benchmark before any model was estimated, so the two-slot benchmark never started (8 benchmark models not run). The 0.55 GiB example default and the worker-plus-engine monitor were added together; the earlier v2 acceptance passed this guard. The calibration model's own peak was not collected; the refusal implies it exceeded 0.44 GiB. The cause of the higher peak in this Rscript run was not isolated. Both benchmarks need a measured declaration and a separate rerun."
+  },
+  "failure": {
+    "summary_status": "FAIL",
+    "stages": {
+      "matrix": {
+        "status": "PASS",
+        "seconds": 593.9
+      },
+      "templates": {
+        "status": "PASS",
+        "seconds": 35.1
+      },
+      "benchmark": {
+        "status": "ERROR: Declared memory reservation is below the measured worker-plus-engine peak with margin",
+        "seconds": 1.8
+      }
+    }
+  }
+}
