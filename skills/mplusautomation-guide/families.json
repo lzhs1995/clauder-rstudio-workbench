@@ -272,6 +272,14 @@
       "needs_mplus": false,
       "ci": "mplus-guide-family-tests.yml"
     },
+    "apim_v2_resource_calibration": {
+      "path": "scripts/test_apim_v2_resource_calibration.R",
+      "lang": "R",
+      "function": "test_apim_v2_resource_calibration",
+      "args": ["scripts_dir"],
+      "needs_mplus": false,
+      "ci": "mplus-guide-family-tests.yml"
+    },
     "apim_v1_contract": {
       "path": "scripts/test_workflow_contract.R",
       "lang": "R",
@@ -575,6 +583,7 @@
       "tests": [
         "apim_v2_data_adapter",
         "apim_v2_contract",
+        "apim_v2_resource_calibration",
         "apim_v1_contract",
         "apim_native_bc_contract",
         "apim_native_acceptance",
@@ -642,6 +651,7 @@
       "tests": [
         "apim_v2_data_adapter",
         "apim_v2_contract",
+        "apim_v2_resource_calibration",
         "apim_v1_contract",
         "apim_native_bc_contract",
         "apim_native_acceptance",
@@ -708,6 +718,7 @@
       "acceptance_doc": "references/synthetic-acceptance.md",
       "tests": [
         "apim_v2_contract",
+        "apim_v2_resource_calibration",
         "apim_v1_contract",
         "apim_native_bc_contract",
         "apim_native_acceptance",
@@ -773,6 +784,7 @@
       "acceptance_doc": "references/apim-v2-implementation-acceptance.md",
       "tests": [
         "apim_v2_contract",
+        "apim_v2_resource_calibration",
         "apim_v1_contract",
         "apim_native_bc_contract",
         "charls_apim_moderated_swap"
