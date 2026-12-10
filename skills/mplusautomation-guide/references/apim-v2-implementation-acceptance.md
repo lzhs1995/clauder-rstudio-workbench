@@ -141,9 +141,12 @@ The benchmark stage stopped before any model was estimated. The calibration
 guard in `scripts/apim_v2_runtime.R` requires the calibration peak times 1.25 to
 be no larger than `resource.incremental_peak_gib`. The example declares 0.55 GiB.
 The largest worker-plus-engine private peak among the 42 models was 0.464 GiB
-(times 1.25 is about 0.58). The cause of the higher peak was not isolated. The
-two-slot result above therefore still comes from the earlier record, and a
-benchmark rerun needs a measured declaration first.
+(times 1.25 is about 0.58). The calibration model (`apim_sample1_x1_y1_m1_w1_step1`
+in the A row BC root) was not collected on its own; the refusal only shows that
+its peak exceeded 0.44 GiB. The cause of the higher peak was not isolated. The
+one-slot benchmark was refused first, so the two-slot benchmark never started.
+The one-slot and two-slot results above therefore still come from the earlier
+record, and a benchmark rerun needs a measured declaration first.
 
 ## Migration and historical boundary
 

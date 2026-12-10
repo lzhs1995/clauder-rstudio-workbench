@@ -88,7 +88,7 @@
       "root_ok": false,
       "benchmark_status": null,
       "calls": null,
-      "overlap_pairs": 0,
+      "overlap_pairs": null,
       "max_overlap_seconds": null
     },
     "benchmark_2": {
@@ -101,7 +101,7 @@
       "root_ok": false,
       "benchmark_status": null,
       "calls": null,
-      "overlap_pairs": 0,
+      "overlap_pairs": null,
       "max_overlap_seconds": null
     }
   },
@@ -143,7 +143,8 @@
     "Not a scientific adoption decision",
     "APIMeMoM moderated_paths \"a\" and \"ab\" are not part of this rerun; see references/apim-v2-implementation-acceptance.md",
     "Configuration runner excludes categorical outcomes, latent interactions and general equality constraints",
-    "Native bootstrap RNG is not user controlled"
+    "Native bootstrap RNG is not user controlled",
+    "R reported 50 or more warnings during the run; they were not reviewed one by one (independent validation passed)"
   ],
   "publication": "Reviewed pull request; the run summary and per-root artifacts stay in the local acceptance roots",
   "benchmark": {
@@ -153,7 +154,7 @@
     "rule": "scripts/apim_v2_runtime.R requires max(calibration peak_private_gib, peak_rss_gib) * 1.25 <= resource.incremental_peak_gib",
     "declared_incremental_peak_gib": 0.55,
     "measured_max_single_model_peak_private_gib": 0.464241027832031,
-    "note": "The guard refused before any benchmark model was estimated. The 0.55 GiB example default and the worker-plus-engine monitor were added together; the earlier v2 acceptance passed this guard. The cause of the higher peak in this Rscript run was not isolated, and the maximum is over all 42 models, not necessarily the calibration model. The two-slot benchmark needs a measured declaration and a separate rerun."
+    "note": "The guard refused the one-slot benchmark before any model was estimated, so the two-slot benchmark never started (8 benchmark models not run). The 0.55 GiB example default and the worker-plus-engine monitor were added together; the earlier v2 acceptance passed this guard. The calibration model's own peak was not collected; the refusal implies it exceeded 0.44 GiB. The cause of the higher peak in this Rscript run was not isolated. Both benchmarks need a measured declaration and a separate rerun."
   },
   "failure": {
     "summary_status": "FAIL",
