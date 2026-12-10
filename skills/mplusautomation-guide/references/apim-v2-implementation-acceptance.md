@@ -121,6 +121,30 @@ receipts are retained in the local acceptance roots and their guarded evidence
 records. Package/runtime versions, engine hash, resource measurements, queue
 events and session information are stored beside each root.
 
+### 2026-12-10 rerun on current code
+
+`assets/native_acceptance_20261210.json` records a rerun of
+`scripts/accept_apim_v2.R` with the code of main `f166eacc` on Windows (R 4.5.2
+through `Rscript`, MplusAutomation 1.2, Mplus 9). The receipt lists the hashes of
+all 18 skill files the run used.
+
+| Route | Models | Result |
+| --- | ---: | --- |
+| A mapping, MLR | 10 | native fit; independent validation PASS, 296 effects |
+| A mapping, row BC | 10 | native fit; independent validation PASS, 296 effects |
+| B renamed/reordered mapping, MLR | 10 | native fit; independent validation PASS, 296 effects |
+| B renamed/reordered mapping, row BC | 10 | native fit; independent validation PASS, 296 effects |
+| complete supplied `[[init]]` template | 2 | native fit; independent validation PASS, 8 effects |
+| one-slot and two-slot benchmark | 0 | not run |
+
+The benchmark stage stopped before any model was estimated. The calibration
+guard in `scripts/apim_v2_runtime.R` requires the calibration peak times 1.25 to
+be no larger than `resource.incremental_peak_gib`. The example declares 0.55 GiB.
+The largest worker-plus-engine private peak among the 42 models was 0.464 GiB
+(times 1.25 is about 0.58). The cause of the higher peak was not isolated. The
+two-slot result above therefore still comes from the earlier record, and a
+benchmark rerun needs a measured declaration first.
+
 ## Migration and historical boundary
 
 Changing data paths, variable names, member order, sample selection or probes is

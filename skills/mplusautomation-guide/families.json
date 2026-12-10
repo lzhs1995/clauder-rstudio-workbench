@@ -588,8 +588,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "assets/native_acceptance_20261015.json",
-          "note": "10-15 回执记录的 6 个代码哈希中有 3 个早于当前代码；当前代码的原生合成验收需在 Windows 用 scripts/accept_apim_v2.R 重跑"
+          "source": "assets/native_acceptance_20261210.json",
+          "note": "12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 共 40 个模型与完整模板 2 个模型全部原生拟合，独立公式校验各 296/8 个效应通过；双槽基准被内存闸拒绝未跑（声明 0.55 GiB 小于实测峰值 × 1.25），并发结论仍看 PR #64 的原生验收记录"
         },
         "real_data_swap": {
           "status": "pass",
@@ -655,8 +655,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "assets/native_acceptance_20261015.json",
-          "note": "10-15 回执记录的 6 个代码哈希中有 3 个早于当前代码；当前代码的原生合成验收需在 Windows 用 scripts/accept_apim_v2.R 重跑"
+          "source": "assets/native_acceptance_20261210.json",
+          "note": "12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 共 40 个模型与完整模板 2 个模型全部原生拟合，独立公式校验各 296/8 个效应通过；双槽基准被内存闸拒绝未跑（声明 0.55 GiB 小于实测峰值 × 1.25），并发结论仍看 PR #64 的原生验收记录"
         },
         "real_data_swap": {
           "status": "pass",
@@ -720,8 +720,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "assets/native_acceptance_20261015.json",
-          "note": "10-15 回执记录的 6 个代码哈希中有 3 个早于当前代码；当前代码的原生合成验收需在 Windows 用 scripts/accept_apim_v2.R 重跑"
+          "source": "assets/native_acceptance_20261210.json",
+          "note": "12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 共 40 个模型与完整模板 2 个模型全部原生拟合，独立公式校验各 296/8 个效应通过；双槽基准被内存闸拒绝未跑（声明 0.55 GiB 小于实测峰值 × 1.25），并发结论仍看 PR #64 的原生验收记录"
         },
         "real_data_swap": {
           "status": "pass",
@@ -784,8 +784,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "references/apim-v2-implementation-acceptance.md",
-          "note": "a 与 ab 路径为后加"
+          "source": "assets/native_acceptance_20261210.json",
+          "note": "12-10 重跑覆盖默认 b 路径（连续/二分/多分类调节）的原生拟合与独立校验；a 与 ab 路径的原生记录见 references/apim-v2-implementation-acceptance.md；双槽基准未跑"
         },
         "real_data_swap": {
           "status": "pass",
