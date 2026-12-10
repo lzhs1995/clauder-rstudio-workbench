@@ -67,3 +67,9 @@ MOD（`r_glm_moderation`）同样只接收数据框，文件读取和缺失码�
 - 骨架：`python scripts/family_registry.py receipt-template <family> <dataset> <route>`，`code_sha256` 按当前文件自动计算。
 - 只有结构、身份都有效、`verdict=PASS` 且代码哈希与当前文件一致的回执，才能作为某家族 `real_data_swap: pass` 的来源并计入覆盖。CI 中 PASS 回执过期（代码在回执之后改过）只发警告；发布前用 `python scripts/family_registry.py check --strict` 把过期与缺失当作错误。
 - 估计值、填好的映射表和逻辑名到本机路径的索引都留在本机证据目录。
+
+## 6. 重跑已有回执
+回执过期或要补登新鲜度文件时，用原来的代码与数据重跑一次，再写新日期的回执。
+1. **取真正产出旧回执的脚本**：同一批次的驱动脚本可能改过几版，其中有的已经失败，失败处可能正是要重跑的这一段。先用作业记录确认是哪一份产出了回执：提交时登记的脚本 SHA-256、作业是否成功结束、旧回执的 `output_sha256` 是否与该次运行的摘要相同。回执的 `code_sha256` 只记该家族 `freshness_files` 里的文件，同批几版驱动脚本通常加载同一套文件；即使哈希不同，也不能据此认定是哪一版产出了回执。确认后只从这一份截取要重跑的部分。2026-12-10 MED/MODMED 重跑的第一版申请取了驱动脚本的旧版，那一版在原批次的 MED/MODMED 段就因运行根与源目录重叠而失败，由非作者复核在开窗前拦下。
+2. **按回执的 `platform.r` 指定 R**：Windows 主机可能同时装有几个 R 版本，默认安装位置下的版本不一定是回执记录的版本。运行脚本写明要用的 R 主目录，找不到就拒绝运行，不退回其他版本。目录名不能证明版本，跑完还要核对新摘要的 `platform.r` 与旧回执相同。
+3. **新鲜度清单包括逐层加载的文件**：入口脚本用 `source()` 或 `sys.source()` 加载的文件，以及这些文件再加载的文件，同样决定结果，要一起登记进 `freshness_files`。2026-12-10 MED/MODMED 补登了 `scripts/source_spec.R` 及其加载的 `scripts/apim_v2_config.R`、`scripts/apim_v2_data_adapter.R`。
