@@ -169,9 +169,15 @@ files the run used.
 Both benchmark roots used a reservation of 0.57 GiB per slot: the example
 declares 0.55 GiB and the calibration model (`apim_sample1_x1_y1_m1_w1_step1`
 in the A row BC root) peaked at about 0.45 GiB private and 0.17 GiB resident,
-so the derived value was 0.57 GiB. The elapsed times are observed local
-results, not a speed guarantee. Resource peaks are per model (worker R plus its
-Mplus child); the whole-host peak while two slots overlapped was not measured.
+so the derived value was 0.57 GiB. The largest per-model private peak in the
+run, about 0.46 GiB in the two-slot root, stayed below that reservation.
+The two-slot run was not faster than the one-slot run here (59 s against
+55 s; the two overlap pairs lasted about 4 s and 10 s). Benchmark validation
+checks the queue intervals and results, not speed, and the elapsed times are
+observed local results, not a speed guarantee. Resource peaks are per model
+(worker R plus its Mplus child); in 3 of the 50 measurements the monitor did
+not capture the Mplus child, so those values cover the worker only. The
+whole-host peak while two slots overlapped was not measured.
 R printed a warning summary at the end of the run log; the warnings were not
 reviewed one by one.
 
