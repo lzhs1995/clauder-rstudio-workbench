@@ -146,7 +146,34 @@ in the A row BC root) was not collected on its own; the refusal only shows that
 its peak exceeded 0.44 GiB. The cause of the higher peak was not isolated. The
 one-slot benchmark was refused first, so the two-slot benchmark never started.
 The one-slot and two-slot results above therefore still come from the earlier
-record, and a benchmark rerun needs a measured declaration first.
+record. PR #133 then derived the benchmark reservation from the calibration
+receipt, with the configured value as a floor; the rerun below used that rule.
+
+### 2026-12-11 rerun on main `2d3e1ffd`
+
+`assets/native_acceptance_20261211.json` records a full rerun of
+`scripts/accept_apim_v2.R` with the code of main `2d3e1ffd` (after PR #133) on
+Windows (R 4.5.2 through `Rscript`, MplusAutomation 1.2, Mplus 9). The receipt lists the hashes of all 18 skill
+files the run used.
+
+| Route | Models | Result |
+| --- | ---: | --- |
+| A mapping, MLR | 10 | native fit; independent validation PASS, 296 effects |
+| A mapping, row BC | 10 | native fit; independent validation PASS, 296 effects |
+| B renamed/reordered mapping, MLR | 10 | native fit; independent validation PASS, 296 effects |
+| B renamed/reordered mapping, row BC | 10 | native fit; independent validation PASS, 296 effects |
+| complete supplied `[[init]]` template | 2 | native fit; independent validation PASS, 8 effects |
+| one-slot benchmark | 4 | 4/4 calls; benchmark validation PASS; overlap pairs 0; 55 s |
+| two-slot benchmark | 4 | 4/4 calls; benchmark validation PASS; overlap pairs 2 (longest 10 s); 59 s |
+
+Both benchmark roots used a reservation of 0.57 GiB per slot: the example
+declares 0.55 GiB and the calibration model (`apim_sample1_x1_y1_m1_w1_step1`
+in the A row BC root) peaked at about 0.45 GiB private and 0.17 GiB resident,
+so the derived value was 0.57 GiB. The elapsed times are observed local
+results, not a speed guarantee. Resource peaks are per model (worker R plus its
+Mplus child); the whole-host peak while two slots overlapped was not measured.
+R printed a warning summary at the end of the run log; the warnings were not
+reviewed one by one.
 
 ## Migration and historical boundary
 
