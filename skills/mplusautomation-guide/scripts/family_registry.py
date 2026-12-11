@@ -668,8 +668,11 @@ def stale_native_receipts(reg: dict, root: Path = SKILL_ROOT) -> list[str]:
         if not path.is_file():
             continue
         try:
-            code = json.loads(path.read_text(encoding="utf-8")).get("code_sha256")
-        except (ValueError, AttributeError):
+            code = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_keys).get("code_sha256")
+        except ValueError as error:
+            found.append(f"{source}: invalid native synthetic receipt JSON ({error})")
+            continue
+        except AttributeError:
             code = None
         if not _sha_map(code, _rel_path_ok) or not code:
             found.append(f"{source}: native synthetic receipt has no code_sha256 map; freshness cannot be checked")

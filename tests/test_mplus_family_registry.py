@@ -374,6 +374,17 @@ class NativeReceiptFreshnessTests(unittest.TestCase):
                 self.assertEqual(len(found), 1, found)
                 self.assertIn("no code_sha256 map", found[0])
 
+    def test_duplicate_code_keys_warn(self):
+        # 重复键时 json 默认取后一个值，前面的过期哈希会被藏起来
+        with tempfile.TemporaryDirectory() as tmp:
+            fresh = hashlib.sha256(b"a <- 1\n").hexdigest()
+            reg = self._skill(Path(tmp), b"a <- 1\n", {})
+            (Path(tmp) / self.SOURCE).write_text(
+                '{"code_sha256": {"scripts/workflow.R": "%s", "scripts/workflow.R": "%s"}}' % ("0" * 64, fresh))
+            found = registry.stale_native_receipts(reg, Path(tmp))
+            self.assertEqual(len(found), 1, found)
+            self.assertIn("duplicate keys", found[0])
+
     def test_test_id_source_is_not_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             reg = self._skill(Path(tmp), b"a <- 2\n", {"scripts/workflow.R": "0" * 64}, source="apim_v2_contract")
