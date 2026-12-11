@@ -650,6 +650,41 @@ def check_receipts(reg: dict, root: Path = SKILL_ROOT) -> tuple[list[str], list[
     return errors, warnings, by_family
 
 
+def stale_native_receipts(reg: dict, root: Path = SKILL_ROOT) -> list[str]:
+    """native_synthetic 以 JSON 回执作证时，核回执 code_sha256 与当前文件（过期只警告，--strict 时算错误）。
+
+    同一份回执可为多个家族作证，按回执汇总只报一次；不存在的来源文件由 validate 报。
+    """
+    users: dict[str, list[str]] = {}
+    for fid, fam in reg["families"].items():
+        item = fam["evidence"].get("native_synthetic", {})
+        source = item.get("source")
+        if item.get("status") == "pass" and isinstance(source, str) and source.endswith(".json") \
+                and source not in reg["tests"]:
+            users.setdefault(source, []).append(fid)
+    found = []
+    for source, families in users.items():
+        path = root / source
+        if not path.is_file():
+            continue
+        try:
+            code = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_keys).get("code_sha256")
+        except ValueError as error:
+            found.append(f"{source}: invalid native synthetic receipt JSON ({error})")
+            continue
+        except AttributeError:
+            code = None
+        if not _sha_map(code, _rel_path_ok) or not code:
+            found.append(f"{source}: native synthetic receipt has no code_sha256 map; freshness cannot be checked")
+            continue
+        for rel in sorted(code):
+            target = root / rel
+            if not target.is_file() or sha256_text_file(target) != code[rel]:
+                found.append(f"{source}: {rel} changed since this native synthetic receipt "
+                             f"({', '.join(families)}); rerun native synthetic acceptance")
+    return found
+
+
 def receipt_template(reg: dict, family: str, dataset: str, route: str, root: Path = SKILL_ROOT) -> dict:
     fam = reg["families"][family]
     if not fam["freshness_files"]:
@@ -822,7 +857,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     check = sub.add_parser("check")
-    check.add_argument("--strict", action="store_true", help="treat stale or missing real-data receipts as errors (release gate)")
+    check.add_argument("--strict", action="store_true", help="treat stale or missing real-data receipts and stale native synthetic receipts as errors (release gate)")
     check.add_argument("--github", action="store_true", help="emit GitHub annotations and a job summary")
     render = sub.add_parser("render")
     render.add_argument("--check", action="store_true")
@@ -856,7 +891,7 @@ def main(argv=None) -> int:
     missing = uncovered_families(reg, by_family)
     if missing:
         warnings.append("families without a fresh PASS real-data swap receipt: " + ", ".join(missing))
-    warnings += stale
+    warnings += stale + stale_native_receipts(reg)
     for message in errors:
         _annotate(args.github, "error", message)
     for message in warnings:

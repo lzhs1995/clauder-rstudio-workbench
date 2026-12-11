@@ -330,11 +330,72 @@ class ReceiptFreshnessTests(unittest.TestCase):
             self.assertTrue(errors)
 
 
+class NativeReceiptFreshnessTests(unittest.TestCase):
+    """native_synthetic 回执的 code_sha256 与当前文件不一致时必须报出（APIM 10-15 回执曾静默过期）。"""
+    SOURCE = "assets/native_acceptance_20261105.json"
+
+    def _skill(self, directory: Path, text: bytes, code, source=SOURCE):
+        (directory / "scripts").mkdir()
+        (directory / "assets").mkdir()
+        (directory / "scripts" / "workflow.R").write_bytes(text)
+        (directory / self.SOURCE).write_text(json.dumps({"status": "PASS", "code_sha256": code}))
+        item = {"status": "pass", "source": source}
+        return {"families": {"APIM": {"evidence": {"native_synthetic": item}},
+                             "APIMeM": {"evidence": {"native_synthetic": dict(item)}}},
+                "tests": {"apim_v2_contract": {}}}
+
+    def test_unchanged_code_is_fresh_even_with_crlf(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code = {"scripts/workflow.R": hashlib.sha256(b"a <- 1\nb <- 2\n").hexdigest()}
+            reg = self._skill(Path(tmp), b"a <- 1\r\nb <- 2\r\n", code)
+            self.assertEqual(registry.stale_native_receipts(reg, Path(tmp)), [])
+
+    def test_changed_code_warns_once_per_receipt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code = {"scripts/workflow.R": hashlib.sha256(b"a <- 1\n").hexdigest()}
+            reg = self._skill(Path(tmp), b"a <- 2\n", code)
+            found = registry.stale_native_receipts(reg, Path(tmp))
+            self.assertEqual(len(found), 1, found)
+            self.assertIn("scripts/workflow.R changed since this native synthetic receipt (APIM, APIMeM)", found[0])
+
+    def test_missing_pinned_file_warns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code = {"scripts/workflow.R": hashlib.sha256(b"a <- 1\n").hexdigest(), "scripts/results.R": "0" * 64}
+            reg = self._skill(Path(tmp), b"a <- 1\n", code)
+            found = registry.stale_native_receipts(reg, Path(tmp))
+            self.assertEqual(len(found), 1, found)
+            self.assertIn("scripts/results.R changed since", found[0])
+
+    def test_receipt_without_code_map_warns(self):
+        for code in (None, {}, {"/abs/workflow.R": "0" * 64}, {"scripts/workflow.R": "short"}):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as tmp:
+                reg = self._skill(Path(tmp), b"a <- 1\n", code)
+                found = registry.stale_native_receipts(reg, Path(tmp))
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("no code_sha256 map", found[0])
+
+    def test_duplicate_code_keys_warn(self):
+        # 重复键时 json 默认取后一个值，前面的过期哈希会被藏起来
+        with tempfile.TemporaryDirectory() as tmp:
+            fresh = hashlib.sha256(b"a <- 1\n").hexdigest()
+            reg = self._skill(Path(tmp), b"a <- 1\n", {})
+            (Path(tmp) / self.SOURCE).write_text(
+                '{"code_sha256": {"scripts/workflow.R": "%s", "scripts/workflow.R": "%s"}}' % ("0" * 64, fresh))
+            found = registry.stale_native_receipts(reg, Path(tmp))
+            self.assertEqual(len(found), 1, found)
+            self.assertIn("duplicate keys", found[0])
+
+    def test_test_id_source_is_not_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            reg = self._skill(Path(tmp), b"a <- 2\n", {"scripts/workflow.R": "0" * 64}, source="apim_v2_contract")
+            self.assertEqual(registry.stale_native_receipts(reg, Path(tmp)), [])
+
+
 class StrictGateCliTests(unittest.TestCase):
     """在临时副本里跑 `family_registry.py check --strict`：合法 PASS 回执通过，负例必须 rc=1。"""
     RECEIPT = "assets/real_data_receipts/APIM__CHARLS__20261105.json"
 
-    def run_case(self, mutate_receipt=None, workflow_text=None, strict=True, mutate_tree=None):
+    def run_case(self, mutate_receipt=None, workflow_text=None, strict=True, mutate_tree=None, mutate_reg=None):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             skill = repo / "skills" / "mplusautomation-guide"
@@ -346,7 +407,12 @@ class StrictGateCliTests(unittest.TestCase):
             reg = registry.load()
             for family in reg["families"].values():
                 family["evidence"]["real_data_swap"] = {"status": "not_applicable"}
+                # 同理不让历史原生回执的代码哈希进入 CLI 合同；原生回执负例由 mutate_reg 自建
+                if family["evidence"]["native_synthetic"].get("source", "").endswith(".json"):
+                    family["evidence"]["native_synthetic"] = {"status": "not_applicable"}
             reg["families"]["APIM"]["evidence"]["real_data_swap"] = {"status": "pass", "source": self.RECEIPT}
+            if mutate_reg:
+                mutate_reg(reg, skill)
             receipt = registry.receipt_template(reg, "APIM", "CHARLS", "apim_v2_config", root=skill)
             receipt.update(data_sha256="a" * 64, rows=12, columns=2, column_names=["x1", "x2"],
                            output_sha256={"synthetic_output": "b" * 64}, verdict="PASS",
@@ -422,6 +488,16 @@ class StrictGateCliTests(unittest.TestCase):
             receipt["code_sha256"]["scripts/workflow.R"] = "0" * 64
         self.assertEqual(self.run_case(stale, strict=False).returncode, 0)
         self.assertRejected(self.run_case(stale), "without a fresh PASS real-data swap receipt: APIM")
+
+    def test_stale_native_receipt_warns_then_fails_strict(self):
+        source = "assets/native_acceptance_20261105.json"
+        def stale_native(reg, skill):
+            (skill / source).write_text(json.dumps({"code_sha256": {"scripts/workflow.R": "0" * 64}}), encoding="utf-8")
+            reg["families"]["APIM"]["evidence"]["native_synthetic"] = {"status": "pass", "source": source}
+        relaxed = self.run_case(strict=False, mutate_reg=stale_native)
+        self.assertEqual(relaxed.returncode, 0, relaxed.stdout)
+        self.assertIn("scripts/workflow.R changed since this native synthetic receipt (APIM)", relaxed.stdout)
+        self.assertRejected(self.run_case(mutate_reg=stale_native), "rerun native synthetic acceptance")
 
     def test_noop_workflow_with_runner_in_comment_rejected(self):
         # REVIEW-PR80-001 R3：合法 YAML，唯一步骤是 echo，runner 只出现在注释里
