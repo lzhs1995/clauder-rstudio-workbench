@@ -1,0 +1,179 @@
+{
+  "acceptance_date": "2026-12-11",
+  "status": "PASS_SYNTHETIC_SUPPORTED_SCOPE",
+  "execution_chain": "Windows Rscript (R 4.5.2, run through the xdev remote runner, not RStudio/ClaudeR) -> MplusAutomation -> Mplus.exe",
+  "entry": "scripts/accept_apim_v2.R (stages prepare, matrix, templates, benchmark) with the independent validators",
+  "engine": "Mplus VERSION 9",
+  "engine_sha256": "0d48e39409a7a445bd5666017f7492df29607bf28448d3ea8e00bbb64dd66b51",
+  "R": "R version 4.5.2 (2025-10-31 ucrt)",
+  "MplusAutomation": "1.2",
+  "python": "Python 3.14.3",
+  "started_utc": "2026-12-11T10:54:07Z",
+  "finished_utc": "2026-12-11T11:08:26Z",
+  "stages": {
+    "matrix": "PASS",
+    "templates": "PASS",
+    "benchmark": "PASS"
+  },
+  "families_covered": [
+    "APIM",
+    "APIMeM",
+    "APIMoM",
+    "APIMeMoM (moderated_paths = \"b\")"
+  ],
+  "configured_models": 40,
+  "template_models": 2,
+  "performance_models": 8,
+  "total_models_expected": 50,
+  "total_models_executed": 50,
+  "effects_checked": 1224,
+  "inference_modes": [
+    "COMPLEX_MLR",
+    "ML_row_BC_1000"
+  ],
+  "datasets": "Two independent synthetic datasets with changed values, names, IDs and member order",
+  "roots": {
+    "A_MLR": {
+      "expected_models": 10,
+      "models": 10,
+      "executed": 10,
+      "independent_status": "PASS",
+      "effects_checked": 296,
+      "max_formula_error": 3.90000000627388e-08,
+      "root_ok": true
+    },
+    "A_BC": {
+      "expected_models": 10,
+      "models": 10,
+      "executed": 10,
+      "independent_status": "PASS",
+      "effects_checked": 296,
+      "max_formula_error": 3.90000000627388e-08,
+      "root_ok": true
+    },
+    "B_MLR": {
+      "expected_models": 10,
+      "models": 10,
+      "executed": 10,
+      "independent_status": "PASS",
+      "effects_checked": 296,
+      "max_formula_error": 5.00000000291934e-08,
+      "root_ok": true
+    },
+    "B_BC": {
+      "expected_models": 10,
+      "models": 10,
+      "executed": 10,
+      "independent_status": "PASS",
+      "effects_checked": 296,
+      "max_formula_error": 5.00000000291934e-08,
+      "root_ok": true
+    },
+    "complete_template": {
+      "expected_models": 2,
+      "models": 2,
+      "executed": 2,
+      "independent_status": "PASS",
+      "effects_checked": 8,
+      "max_formula_error": 0,
+      "root_ok": true
+    },
+    "benchmark_1": {
+      "expected_models": 4,
+      "models": 4,
+      "executed": 4,
+      "independent_status": "PASS",
+      "effects_checked": 16,
+      "max_formula_error": 0,
+      "root_ok": true,
+      "benchmark_status": "PASS",
+      "calls": 4,
+      "overlap_pairs": 0,
+      "max_overlap_seconds": 0,
+      "slots": 1,
+      "elapsed_seconds": 54.7822,
+      "reservation": {
+        "declared_incremental_peak_gib": 0.55,
+        "calibrated_reservation_gib": 0.57,
+        "used_incremental_peak_gib": 0.57,
+        "calibration_receipt_sha256": "de4446c3dbcb84b8cff1c3e9fbd81a0910d33c9552355be0cac3a390d1d4a185"
+      }
+    },
+    "benchmark_2": {
+      "expected_models": 4,
+      "models": 4,
+      "executed": 4,
+      "independent_status": "PASS",
+      "effects_checked": 16,
+      "max_formula_error": 0,
+      "root_ok": true,
+      "benchmark_status": "PASS",
+      "calls": 4,
+      "overlap_pairs": 2,
+      "max_overlap_seconds": 9.552879,
+      "slots": 2,
+      "elapsed_seconds": 59.0635,
+      "reservation": {
+        "declared_incremental_peak_gib": 0.55,
+        "calibrated_reservation_gib": 0.57,
+        "used_incremental_peak_gib": 0.57,
+        "calibration_receipt_sha256": "de4446c3dbcb84b8cff1c3e9fbd81a0910d33c9552355be0cac3a390d1d4a185"
+      }
+    }
+  },
+  "benchmark_reservation_check": {
+    "rule": "used = max(configured, ceil(max(calibration peak_private_gib, peak_rss_gib) * 1.25 to 0.01 GiB))",
+    "recomputed_calibrated_gib": 0.57,
+    "matches_both_roots": true
+  },
+  "resource_observations": {
+    "measurement_files": 50,
+    "max_peak_private_gib": 0.463855743408203,
+    "max_peak_rss_gib": 0.178886413574219,
+    "all_engine_measured_and_exited": false,
+    "measurements_without_engine_or_exit": 3,
+    "calibration_model": {
+      "peak_private_gib": 0.451519012451172,
+      "peak_rss_gib": 0.165542602539062,
+      "measured_engine": true,
+      "engine_exited": true,
+      "errors": 0
+    },
+    "limits": "Each value sums the worker R process and its Mplus child (conservative for the Mplus-only peak); it is the largest single-model value, not the whole-host peak while two benchmark slots overlap."
+  },
+  "code_sha256": {
+    "scripts/accept_apim_v2.R": "453a50ecf917c9fca7af24041b6358a336cc713eb6be23e788cea25e04de71e5",
+    "assets/example_config_v2.R": "aa7efeaa9035d8e8172e07f76c91fc5ddddd611036a2cdd8ddef7665cc3ea88a",
+    "scripts/workflow.R": "cb43b9cf003bdacf4f12e854a8970fd1caa425883f8662ad5ddaeb2c770ed569",
+    "scripts/results.R": "40d9d8f5375ebc5db2838078a4402c309498a923b5dd4739ef0c032940d4e63d",
+    "scripts/apim_v2_config.R": "23fef5a63cc04d85e1c47541c09f04916266a05f422b7cad09761613e82017ac",
+    "scripts/apim_v2_data_adapter.R": "85e2c1bfcebfff079376fd2e36f03099ef86d715032051fce27838beb983c472",
+    "scripts/apim_v2_models.R": "0bb86a06a35f5ee843f740fd41f283f0113e3216783efb132f4bcd78f13dd5f3",
+    "scripts/apim_v2_runtime.R": "f276c9e76313c7118cb01365aba6d0bb7284be5f68a2c468b6e6637a6ed8b04a",
+    "scripts/apim_v2_io.py": "5b8c0067c281e1f7849283dc2abe8a75aec1eeb8405bf9fb51472b551b8328b7",
+    "scripts/mplus_queue.py": "266157e44e7af77121271997ef097b73a0066d6a54bf099f67ab224fa3e4c535",
+    "scripts/mplus_queue_worker.R": "ba864ab52c2a4c39aba2be795479b6dad15340d08e8eace4400bc74546bf3131",
+    "scripts/apim_resource_monitor.py": "501d16b6c3ad3464266c99030831de51d4a962babd0b9ca19665d8bb47c607a4",
+    "scripts/process_ownership.py": "ef3ba9d37a61eed9f089de83eef08c4150908dcc82031f868e6f79f9c9f09408",
+    "scripts/compile_template_bundle.R": "5d81b4a97f68f3eae231eb2074db1e1bd5500618527dd24d0ad37c4efbba248e",
+    "scripts/validate_apim_v2_native.py": "3861eb0ea68f3655cc0a65874a4ea19397ba57ef07b19376b72edf66db7ff7e7",
+    "scripts/validate_benchmark.py": "4a0357bd4c417b1f1d1cdabd0121427fb214c2c868c63f43f1b9654e169b2bba",
+    "scripts/windows_memory.py": "d1a729b04d0a70c330ccc1b685ca57f31008aad8cf751c02c29b4e7ae5178521",
+    "scripts/host_measured.py": "af6d88d1fc11c2528759bdb210ce0bdc96107f213cf7ab6ea07c2ea8f1d74535"
+  },
+  "run_evidence": {
+    "summary_sha256": "435e6146694ed8f4f0c6a2c8c76e1b1f06c948ebb2168a2c6cc3637c213f37d8",
+    "collect_record_sha256": "8bc44aec03092a5a3d456c0407b14c6480b2a179b5dd0efb4a02023a0f6dd2df",
+    "driver_sha256": "51e79ab7b1c9b414bec001427a3feba00ee85e8210aeb40d4fb4dd2a569df436",
+    "package_main_commit": "2d3e1ffdf5fe14cdf426d5ef08d1fcf39ef2c096"
+  },
+  "limits": [
+    "Not Chapter 4 historical-source reproduction",
+    "Not a scientific adoption decision",
+    "APIMeMoM moderated_paths \"a\" and \"ab\" are not part of this rerun; see references/apim-v2-implementation-acceptance.md",
+    "Configuration runner excludes categorical outcomes, latent interactions and general equality constraints",
+    "Native bootstrap RNG is not user controlled; the benchmark is an observed local result, not a speed guarantee",
+    "R reported 50 or more warnings at the end of the run log; they were not reviewed one by one"
+  ],
+  "publication": "Reviewed pull request; the run summary and per-root artifacts stay in the local acceptance roots"
+}

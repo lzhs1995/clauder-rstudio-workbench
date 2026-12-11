@@ -597,8 +597,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "assets/native_acceptance_20261210.json",
-          "note": "12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 2 个 APIM 模型，加完整模板 2 个，共 10 个，全部原生拟合并通过独立公式校验；单槽与双槽基准（8 个模型）被内存闸拒绝未跑，并发结论仍看 PR #64 的原生验收记录"
+          "source": "assets/native_acceptance_20261211.json",
+          "note": "12-11 在 Windows 用 main 2d3e1ffd 的 scripts/accept_apim_v2.R 全量重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 2 个 APIM 模型，加完整模板 2 个，共 10 个，全部原生拟合并通过独立公式校验；单槽与双槽基准各 4 个 APIM 模型（行 BC 1,000 次）跑完并通过区间校验，预留由校准件派生为每槽 0.57 GiB；单槽 55 秒、双槽 59 秒，是本机观测值，不是速度保证"
         },
         "real_data_swap": {
           "status": "pass",
@@ -665,8 +665,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "assets/native_acceptance_20261210.json",
-          "note": "12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 2 个 APIMeM 模型，共 8 个，全部原生拟合并通过独立公式校验；单槽与双槽基准（8 个模型）被内存闸拒绝未跑，并发结论仍看 PR #64 的原生验收记录"
+          "source": "assets/native_acceptance_20261211.json",
+          "note": "12-11 在 Windows 用 main 2d3e1ffd 的 scripts/accept_apim_v2.R 全量重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 2 个 APIMeM 模型，共 8 个，全部原生拟合并通过独立公式校验；同次运行的单槽与双槽基准用的是 8 个 APIM 模型"
         },
         "real_data_swap": {
           "status": "pass",
@@ -731,8 +731,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "assets/native_acceptance_20261210.json",
-          "note": "12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 3 个 APIMoM 模型（连续/二分/多分类调节），共 12 个，全部原生拟合并通过独立公式校验；单槽与双槽基准（8 个模型）被内存闸拒绝未跑，并发结论仍看 PR #64 的原生验收记录"
+          "source": "assets/native_acceptance_20261211.json",
+          "note": "12-11 在 Windows 用 main 2d3e1ffd 的 scripts/accept_apim_v2.R 全量重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 3 个 APIMoM 模型（连续/二分/多分类调节），共 12 个，全部原生拟合并通过独立公式校验；同次运行的单槽与双槽基准用的是 8 个 APIM 模型"
         },
         "real_data_swap": {
           "status": "pass",
@@ -796,8 +796,8 @@
         },
         "native_synthetic": {
           "status": "pass",
-          "source": "assets/native_acceptance_20261210.json",
-          "note": "12-10 重跑覆盖默认 b 路径：四个根各 3 个 APIMeMoM 模型（连续/二分/多分类调节），共 12 个，全部原生拟合并通过独立校验；a 与 ab 路径的原生记录见 references/apim-v2-implementation-acceptance.md；单槽与双槽基准未跑"
+          "source": "assets/native_acceptance_20261211.json",
+          "note": "12-11 重跑覆盖默认 b 路径：四个根各 3 个 APIMeMoM 模型（连续/二分/多分类调节），共 12 个，全部原生拟合并通过独立校验；a 与 ab 路径的原生记录见 references/apim-v2-implementation-acceptance.md；同次运行的单槽与双槽基准用的是 8 个 APIM 模型"
         },
         "real_data_swap": {
           "status": "pass",

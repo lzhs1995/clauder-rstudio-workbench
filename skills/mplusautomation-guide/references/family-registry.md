@@ -47,7 +47,7 @@ For changing data sources or variables, follow
 - Acceptance: [synthetic-acceptance.md](synthetic-acceptance.md)
 - Tests: `scripts/test_apim_v2_data_adapter.R` (CI mplus-guide-family-tests.yml), `scripts/test_apim_v2.R` (CI mplus-guide-family-tests.yml), `scripts/test_apim_v2_resource_calibration.R` (CI mplus-guide-family-tests.yml), `scripts/test_workflow_contract.R` (CI mplus-guide-family-tests.yml), `scripts/test_native_bc_contract.R` (CI mplus-guide-family-tests.yml), `scripts/test_native_acceptance.R` (needs Mplus), `scripts/test_charls_apim_swap.R` (CI mplus-guide-family-tests.yml), `scripts/test_charls_swap_windows_runner.py` (CI mplus-guide-family-tests.yml)
 - synthetic_compile: pass; source `apim_v2_contract`
-- native_synthetic: pass; source `assets/native_acceptance_20261210.json`; 12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 2 个 APIM 模型，加完整模板 2 个，共 10 个，全部原生拟合并通过独立公式校验；单槽与双槽基准（8 个模型）被内存闸拒绝未跑，并发结论仍看 PR #64 的原生验收记录
+- native_synthetic: pass; source `assets/native_acceptance_20261211.json`; 12-11 在 Windows 用 main 2d3e1ffd 的 scripts/accept_apim_v2.R 全量重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 2 个 APIM 模型，加完整模板 2 个，共 10 个，全部原生拟合并通过独立公式校验；单槽与双槽基准各 4 个 APIM 模型（行 BC 1,000 次）跑完并通过区间校验，预留由校准件派生为每槽 0.57 GiB；单槽 55 秒、双槽 59 秒，是本机观测值，不是速度保证
 - real_data_swap: pass; source `assets/real_data_receipts/APIM__CHARLS__20261112.json`; CHARLS 2011 横截面夫妻配对技术换源（社区聚类 MLR）
 - historical_replay: pass; source `references/archived-replay-runtime.md`; 仅归档 DAT/INP 数值回放；上游行身份来源未闭合
 - Thesis: 第四章
@@ -65,7 +65,7 @@ APIM 中介模型：在 APIM 中加入成员中介变量（a/b 路径与间接�
 - Acceptance: [synthetic-acceptance.md](synthetic-acceptance.md)
 - Tests: `scripts/test_apim_v2_data_adapter.R` (CI mplus-guide-family-tests.yml), `scripts/test_apim_v2.R` (CI mplus-guide-family-tests.yml), `scripts/test_apim_v2_resource_calibration.R` (CI mplus-guide-family-tests.yml), `scripts/test_workflow_contract.R` (CI mplus-guide-family-tests.yml), `scripts/test_native_bc_contract.R` (CI mplus-guide-family-tests.yml), `scripts/test_native_acceptance.R` (needs Mplus), `scripts/test_charls_apim_swap.R` (CI mplus-guide-family-tests.yml), `scripts/test_charls_swap_windows_runner.py` (CI mplus-guide-family-tests.yml)
 - synthetic_compile: pass; source `apim_v2_contract`
-- native_synthetic: pass; source `assets/native_acceptance_20261210.json`; 12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 2 个 APIMeM 模型，共 8 个，全部原生拟合并通过独立公式校验；单槽与双槽基准（8 个模型）被内存闸拒绝未跑，并发结论仍看 PR #64 的原生验收记录
+- native_synthetic: pass; source `assets/native_acceptance_20261211.json`; 12-11 在 Windows 用 main 2d3e1ffd 的 scripts/accept_apim_v2.R 全量重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 2 个 APIMeM 模型，共 8 个，全部原生拟合并通过独立公式校验；同次运行的单槽与双槽基准用的是 8 个 APIM 模型
 - real_data_swap: pass; source `assets/real_data_receipts/APIMeM__CHARLS__20261112.json`; CHARLS 2011 横截面夫妻配对技术换源（社区聚类 MLR；横截面间接关联，不作因果中介推断）
 - historical_replay: pass; source `references/archived-replay-runtime.md`; 仅归档 DAT/INP 数值回放
 - Thesis: 第四章
@@ -83,7 +83,7 @@ APIM 调节模型：成对或共享的连续/二分/多分类调节变量与乘�
 - Acceptance: [synthetic-acceptance.md](synthetic-acceptance.md)
 - Tests: `scripts/test_apim_v2.R` (CI mplus-guide-family-tests.yml), `scripts/test_apim_v2_resource_calibration.R` (CI mplus-guide-family-tests.yml), `scripts/test_workflow_contract.R` (CI mplus-guide-family-tests.yml), `scripts/test_native_bc_contract.R` (CI mplus-guide-family-tests.yml), `scripts/test_native_acceptance.R` (needs Mplus), `scripts/test_charls_apim_moderated_swap_20261105.R` (CI mplus-guide-family-tests.yml)
 - synthetic_compile: pass; source `apim_v2_contract`
-- native_synthetic: pass; source `assets/native_acceptance_20261210.json`; 12-10 在 Windows 用当前代码的 scripts/accept_apim_v2.R 重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 3 个 APIMoM 模型（连续/二分/多分类调节），共 12 个，全部原生拟合并通过独立公式校验；单槽与双槽基准（8 个模型）被内存闸拒绝未跑，并发结论仍看 PR #64 的原生验收记录
+- native_synthetic: pass; source `assets/native_acceptance_20261211.json`; 12-11 在 Windows 用 main 2d3e1ffd 的 scripts/accept_apim_v2.R 全量重跑：A/B 两套合成数据 × MLR/行 BC 四个根各 3 个 APIMoM 模型（连续/二分/多分类调节），共 12 个，全部原生拟合并通过独立公式校验；同次运行的单槽与双槽基准用的是 8 个 APIM 模型
 - real_data_swap: pass; source `assets/real_data_receipts/APIMoM__CHARLS__20261115.json`; CHARLS 2011 夫妻宽表追加经核实的住户城乡调节变量（h1rural，社区聚类 MLR），通过独立公式复算与全列改名重排不变性核验
 - historical_replay: pass; source `references/archived-replay-runtime.md`; 仅归档 DAT/INP 数值回放
 - Thesis: 第四章
@@ -101,7 +101,7 @@ APIM 调节模型：成对或共享的连续/二分/多分类调节变量与乘�
 - Acceptance: [apim-v2-implementation-acceptance.md](apim-v2-implementation-acceptance.md)
 - Tests: `scripts/test_apim_v2.R` (CI mplus-guide-family-tests.yml), `scripts/test_apim_v2_resource_calibration.R` (CI mplus-guide-family-tests.yml), `scripts/test_workflow_contract.R` (CI mplus-guide-family-tests.yml), `scripts/test_native_bc_contract.R` (CI mplus-guide-family-tests.yml), `scripts/test_charls_apim_moderated_swap_20261105.R` (CI mplus-guide-family-tests.yml)
 - synthetic_compile: pass; source `apim_v2_contract`
-- native_synthetic: pass; source `assets/native_acceptance_20261210.json`; 12-10 重跑覆盖默认 b 路径：四个根各 3 个 APIMeMoM 模型（连续/二分/多分类调节），共 12 个，全部原生拟合并通过独立校验；a 与 ab 路径的原生记录见 references/apim-v2-implementation-acceptance.md；单槽与双槽基准未跑
+- native_synthetic: pass; source `assets/native_acceptance_20261211.json`; 12-11 重跑覆盖默认 b 路径：四个根各 3 个 APIMeMoM 模型（连续/二分/多分类调节），共 12 个，全部原生拟合并通过独立校验；a 与 ab 路径的原生记录见 references/apim-v2-implementation-acceptance.md；同次运行的单槽与双槽基准用的是 8 个 APIM 模型
 - real_data_swap: pass; source `assets/real_data_receipts/APIMeMoM__CHARLS__20261115.json`; CHARLS 2011 夫妻宽表运行 moderated_paths a/b/ab 三模型（h1rural 住户城乡调节，社区聚类 MLR），通过独立公式复算与全列改名重排不变性核验
 - historical_replay: pass; source `references/archived-replay-runtime.md`; 历史模型只有 b 路径
 - Thesis: 第四章
