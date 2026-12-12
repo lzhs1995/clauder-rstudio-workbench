@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "clauder-rstudio-workbench"
+abstract: "RStudio agent workbench packaging the ClaudeR connection, compareGroups descriptive tables, paired CMAverse mediation, and MplusAutomation workflows."
+authors:
+  - family-names: Lu
+    given-names: Ruipeng
+    alias: "盧瑞鵬"
+    affiliation: "Renmin University of China"
+repository-code: "https://github.com/lzhs1995/clauder-rstudio-workbench"
+url: "https://github.com/lzhs1995/clauder-rstudio-workbench"
+license: MIT
+version: 0.6.7
+date-released: 2026-09-27
+keywords:
+  - RStudio
+  - ClaudeR
+  - compareGroups
+  - CMAverse
+  - MplusAutomation
