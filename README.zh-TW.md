@@ -13,7 +13,7 @@
 
 [English](README.md) · 繁體中文
 
-[觀看示範](#示範影片) · [功能](#功能) · [架構](#架構) · [相關專案](#相關專案) · [安裝](#安裝與版本) · [讓 agent 使用](#讓-agent-使用) · [完整英文說明](README.md#quick-start)
+[觀看示範](#示範影片) · [功能](#功能) · [架構](#架構) · [相關專案](#相關專案) · [安裝](#安裝與版本) · [讓 agent 使用](#讓-agent-使用) · [更新紀錄](#更新紀錄) · [引用](#引用) · [Star 歷史](#star-歷史) · [完整英文說明](README.md#quick-start)
 
 </div>
 
@@ -178,6 +178,47 @@ claudeAddin()
 公開技能與程式使用可移植路徑、合成範例和合約模板。本機帳號憑據、認證 token、個體研究資料與私人執行紀錄應留在受控的本機設定或證據目錄。設定路徑可由環境或安裝參數提供；公開文件不需要內嵌秘密才能讓 agent 使用。
 
 三線表仍需視覺檢查；長工作須保留進度和原 job ID；正式結果須能追溯至輸出與驗證紀錄。工具驗證不取代研究設計、模型假設或投稿規範的實質判斷。
+
+## 更新紀錄
+
+| 版本 | 改動 | 發布日期 |
+| --- | --- | --- |
+| main（0.7.0 候選） | 對應 ClaudeR 0.16.5，新增隔離式 `paired_release` 驗證/切換/回滾、MplusAutomation 並行佇列准入與更新的 APIM 原生回執。 | 未發布 |
+| [mplusautomation-apim-20261016](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/mplusautomation-apim-20261016) | `mplusautomation-guide` 新增可執行的 APIM、中介、調節與 b 路徑條件中介工作流。 | 2026-10-16 |
+| [0.6.7](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.7) | 實證追溯檢查器支援複合結果鍵與完整預期列驗證；釐清快取後處理與重估邊界。 | 2026-09-27 |
+| [0.6.6](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.6) | 修正 Codex SessionStart hook JSON 輸出與 Python 3.10 TOML 解析回退。 | 2026-09-24 |
+| [0.6.3](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.3) | 三系統 fail-closed 連線啟動契約與可操作故障碼。 | 2026-09-11 |
+| [0.6.2](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.2) | Windows、macOS 與 Linux 跨平台執行契約與 268 項 Python 測試。 | 2026-09-11 |
+| [0.6.1](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.1) | `compareGroups` 樣本數與數值校驗修正、真三線 DOCX 框線與 ClaudeR v0.14.1.9002-lzhs.1 配套。 | 2026-09-07 |
+| [0.6.0](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.0) | `comparegroups-guide` table-spec 1.1，支援決定性變體、依序批次執行與流失推導。 | 2026-09-05 |
+
+完整紀錄見 [CHANGELOG.md](CHANGELOG.md)（英文）與 [Releases](https://github.com/lzhs1995/clauder-rstudio-workbench/releases)。
+
+## 引用
+
+如果 clauder-rstudio-workbench 對已發表的研究有幫助，請引用：
+
+```text
+Lu, R. (2026). clauder-rstudio-workbench (Version 0.6.7) [Computer software]. https://github.com/lzhs1995/clauder-rstudio-workbench
+```
+
+```bibtex
+@software{Lu_clauder-rstudio-workbench_2026,
+author = {Lu, Ruipeng},
+license = {MIT},
+month = sep,
+title = {{clauder-rstudio-workbench}},
+url = {https://github.com/lzhs1995/clauder-rstudio-workbench},
+version = {0.6.7},
+year = {2026}
+}
+```
+
+GitHub 儲存庫側欄的「Cite this repository」按鈕會根據 [CITATION.cff](CITATION.cff) 給出相同的 APA 與 BibTeX 條目。
+
+## Star 歷史
+
+[![Star History Chart](https://api.star-history.com/svg?repos=lzhs1995/clauder-rstudio-workbench&type=Date)](https://star-history.com/#lzhs1995/clauder-rstudio-workbench&Date)
 
 ## 延伸閱讀
 

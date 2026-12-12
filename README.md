@@ -13,7 +13,7 @@
 
 English · [繁體中文](README.zh-TW.md)
 
-[Watch the demo](#demo) · [Features](#features) · [Architecture](#architecture) · [Related projects](#related-projects) · [Quick Start](#quick-start) · [Validation](#validation) · [What Is Not Included](#what-is-not-included)
+[Watch the demo](#demo) · [Features](#features) · [Architecture](#architecture) · [Related projects](#related-projects) · [Quick Start](#quick-start) · [Validation](#validation) · [What Is Not Included](#what-is-not-included) · [Changelog](#changelog) · [Citation](#citation) · [Star History](#star-history)
 
 </div>
 
@@ -802,6 +802,47 @@ PATH; macOS installs the wrapper directly under `<USER_HOME>/.local/bin`.
 - No full validation log. Only a short portable smoke transcript is included because the complete validation history contains local project context.
 - No PyPI publication for the forked `clauder-mcp`.
 - The portable discovery/binding fix was proposed separately as [upstream PR #30](https://github.com/IMNMV/ClaudeR/pull/30), which IMNMV/ClaudeR merged on 2026-09-07.
+
+## Changelog
+
+| Version | Changes | Release Date |
+| --- | --- | --- |
+| main (0.7.0 candidate) | Targets ClaudeR 0.16.5 with isolated `paired_release` stage/verify/activate/rollback, concurrent MplusAutomation queue admission and refreshed APIM native receipts. | Unreleased |
+| [mplusautomation-apim-20261016](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/mplusautomation-apim-20261016) | Executable APIM, mediation, moderation and b-path conditional mediation workflows in `mplusautomation-guide`. | 2026-10-16 |
+| [0.6.7](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.7) | Compound result keys and full expected-row validation in the empirical trace checker; cached-postprocessing vs. re-estimation guidance. | 2026-09-27 |
+| [0.6.6](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.6) | Codex SessionStart hook JSON output fix and Python 3.10 TOML parser fallback. | 2026-09-24 |
+| [0.6.3](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.3) | Fail-closed connection startup contract with actionable failure codes across three OSes. | 2026-09-11 |
+| [0.6.2](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.2) | Cross-platform runtime contracts for Windows, macOS and Linux with 268 Python tests. | 2026-09-11 |
+| [0.6.1](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.1) | `compareGroups` correctness fixes, true three-line DOCX borders and ClaudeR v0.14.1.9002-lzhs.1 pairing. | 2026-09-07 |
+| [0.6.0](https://github.com/lzhs1995/clauder-rstudio-workbench/releases/tag/v0.6.0) | `comparegroups-guide` table-spec 1.1 with deterministic variants, ordered batch execution and attrition derivation. | 2026-09-05 |
+
+Full history: [CHANGELOG.md](CHANGELOG.md) and [Releases](https://github.com/lzhs1995/clauder-rstudio-workbench/releases).
+
+## Citation
+
+If clauder-rstudio-workbench contributes to published work, please cite it:
+
+```text
+Lu, R. (2026). clauder-rstudio-workbench (Version 0.6.7) [Computer software]. https://github.com/lzhs1995/clauder-rstudio-workbench
+```
+
+```bibtex
+@software{Lu_clauder-rstudio-workbench_2026,
+author = {Lu, Ruipeng},
+license = {MIT},
+month = sep,
+title = {{clauder-rstudio-workbench}},
+url = {https://github.com/lzhs1995/clauder-rstudio-workbench},
+version = {0.6.7},
+year = {2026}
+}
+```
+
+GitHub's "Cite this repository" button in the sidebar produces the same APA and BibTeX entries from [CITATION.cff](CITATION.cff).
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=lzhs1995/clauder-rstudio-workbench&type=Date)](https://star-history.com/#lzhs1995/clauder-rstudio-workbench&Date)
 
 ## Agent Metadata
 
