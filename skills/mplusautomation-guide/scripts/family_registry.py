@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -459,9 +460,13 @@ def _validate_evidence(fid: str, fam: dict, reg: dict, errors: list[str], root: 
                 receipt, found = _read_receipt(path, reg)
                 if found or receipt.get("family") != fid or receipt.get("verdict") != "PASS":
                     errors.append(f"{where}.{kind}: receipt must be a valid PASS receipt for {fid}")
+        elif not isinstance(source, str):
+            errors.append(f"{where}.{kind}: expected a test id or skill-relative file name")
         elif source in reg["tests"]:
             if not reg["tests"][source].get("ci"):
                 errors.append(f"{where}.{kind}: test {source} is not run by any CI workflow")
+        elif kind == "native_synthetic" and status == "pass" and not source.lower().endswith(".json"):
+            errors.append(f"{where}.{kind}: pass requires a native JSON receipt or a CI test id")
         else:
             _rel_file(source, f"{where}.{kind}", errors, root)
 
@@ -650,6 +655,61 @@ def check_receipts(reg: dict, root: Path = SKILL_ROOT) -> tuple[list[str], list[
     return errors, warnings, by_family
 
 
+# 原生验收有独立入口、夹具和验证器，真实换源 freshness_files 不能替代这些输入。
+# 通过文件位置载入同级助手，同时支持命令行和隔离的 importlib 调用。
+_ch5_spec = importlib.util.spec_from_file_location("ch5_native_inputs", Path(__file__).with_name("ch5_native_inputs.py"))
+ch5 = importlib.util.module_from_spec(_ch5_spec)
+_ch5_spec.loader.exec_module(ch5)
+
+_APIM_NATIVE = {
+    "assets/example_config_v2.R", "scripts/accept_apim_v2.R", "scripts/workflow.R", "scripts/results.R",
+    "scripts/apim_v2_config.R", "scripts/apim_v2_data_adapter.R", "scripts/apim_v2_models.R",
+    "scripts/apim_v2_runtime.R", "scripts/apim_v2_io.py", "scripts/mplus_queue.py",
+    "scripts/mplus_queue_worker.R", "scripts/apim_resource_monitor.py", "scripts/process_ownership.py",
+    "scripts/compile_template_bundle.R", "scripts/validate_apim_v2_native.py", "scripts/validate_benchmark.py",
+    "scripts/windows_memory.py", "scripts/host_measured.py",
+}
+_CH7_NATIVE = {
+    "scripts/ch7_mixture_syntax.R", "scripts/ch7_mixture_tools.R", "scripts/ch7_native_fixture_20261111.R",
+    "scripts/ch7_source_entry_20261111.R", "scripts/ch7_step_chain_20261111.R",
+}
+_GROWTH_NATIVE = {"scripts/model_mapping.R", "scripts/growth_time_basis.R"}
+_NATIVE_INPUTS = {
+    **dict.fromkeys(("APIM", "APIMeM", "APIMoM", "APIMeMoM"), _APIM_NATIVE),
+    **dict.fromkeys(("MED", "MODMED"), set(ch5.CH5_SCRIPTS + ch5.TEMPLATES)),
+    **dict.fromkeys(("LPA_LCA", "LTA", "MS_LTA"), _CH7_NATIVE),
+    "PP_LGCM": _GROWTH_NATIVE | {"scripts/test_pp_lgcm_compile_20261108.R"},
+    "OTHER_GROWTH": _GROWTH_NATIVE | {"scripts/mplus_workflow.R", "scripts/test_other_growth_native_20261105.R",
+                                       "scripts/test_other_growth_compile_20261105.R"},
+}
+
+
+def _native_coverage(source: str, families: list[str], code: dict, root: Path) -> list[str]:
+    """合并共用同一份原生回执的家族输入，直接核必需路径，额外记录同样要核摘要。"""
+    issues = []
+    required = set()
+    for fid in families:
+        if fid not in _NATIVE_INPUTS:
+            issues.append(f"{source}: no native input contract for {fid}")
+        else:
+            required.update(_NATIVE_INPUTS[fid])
+    # 只认原件。补件核对的是当时发布的模板，无法证明当时运行机上的文件。
+    if source == ch5.SOURCE:
+        if {"MED", "MODMED"}.intersection(families):
+            issues.extend(ch5.check_supplement(root))
+            required.difference_update(ch5.TEMPLATES)
+        else:
+            issues.extend(ch5.check_historical_receipt(root))
+        # 原件未记录 OTHER_GROWTH 的合成数据构造脚本。后续回执须直接补齐。
+        if "OTHER_GROWTH" in families:
+            required.discard("scripts/test_other_growth_compile_20261105.R")
+    missing = sorted(required.difference(code))
+    if missing:
+        issues.append(f"{source}: native code_sha256 missing required inputs ({', '.join(families)}): "
+                      + ", ".join(missing))
+    return issues
+
+
 def stale_native_receipts(reg: dict, root: Path = SKILL_ROOT) -> list[str]:
     """native_synthetic 以 JSON 回执作证时，核回执 code_sha256 与当前文件（过期只警告，--strict 时算错误）。
 
@@ -659,7 +719,7 @@ def stale_native_receipts(reg: dict, root: Path = SKILL_ROOT) -> list[str]:
     for fid, fam in reg["families"].items():
         item = fam["evidence"].get("native_synthetic", {})
         source = item.get("source")
-        if item.get("status") == "pass" and isinstance(source, str) and source.endswith(".json") \
+        if item.get("status") == "pass" and isinstance(source, str) and source.lower().endswith(".json") \
                 and source not in reg["tests"]:
             users.setdefault(source, []).append(fid)
     found = []
@@ -668,7 +728,8 @@ def stale_native_receipts(reg: dict, root: Path = SKILL_ROOT) -> list[str]:
         if not path.is_file():
             continue
         try:
-            code = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_keys).get("code_sha256")
+            receipt = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_keys)
+            code = receipt.get("code_sha256")
         except ValueError as error:
             found.append(f"{source}: invalid native synthetic receipt JSON ({error})")
             continue
@@ -677,6 +738,9 @@ def stale_native_receipts(reg: dict, root: Path = SKILL_ROOT) -> list[str]:
         if not _sha_map(code, _rel_path_ok) or not code:
             found.append(f"{source}: native synthetic receipt has no code_sha256 map; freshness cannot be checked")
             continue
+        if receipt.get("status") not in ("PASS", "PASS_SYNTHETIC_SUPPORTED_SCOPE"):
+            found.append(f"{source}: native synthetic evidence requires a PASS receipt")
+        found.extend(_native_coverage(source, families, code, root))
         for rel in sorted(code):
             target = root / rel
             if not target.is_file() or sha256_text_file(target) != code[rel]:

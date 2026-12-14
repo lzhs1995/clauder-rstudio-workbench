@@ -5,12 +5,16 @@ on:
   pull_request:
     paths:
       - skills/mplusautomation-guide/**
+      - tests/test_mplus_family_registry.py
+      - tests/test_mplus_ch5_native_inputs.py
       - .github/workflows/mplus-guide-registry.yml
       - .github/scripts/public_boundary_scan.py
   push:
     branches: [main]
     paths:
       - skills/mplusautomation-guide/**
+      - tests/test_mplus_family_registry.py
+      - tests/test_mplus_ch5_native_inputs.py
       - .github/workflows/mplus-guide-registry.yml
       - .github/scripts/public_boundary_scan.py
   workflow_dispatch:
@@ -29,7 +33,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Registry unit tests
-        run: python -m unittest tests.test_mplus_family_registry -v
+        run: python -m unittest tests.test_mplus_family_registry tests.test_mplus_ch5_native_inputs -v
       - name: Registry, generated views and real-data receipts
         # 回执过期只发警告（发布前另用 --strict）
         run: python skills/mplusautomation-guide/scripts/family_registry.py check --github

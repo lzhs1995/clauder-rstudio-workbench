@@ -335,6 +335,11 @@ class NativeReceiptFreshnessTests(unittest.TestCase):
     SOURCE = "assets/native_acceptance_20261105.json"
 
     def _skill(self, directory: Path, text: bytes, code, source=SOURCE):
+        # 这组微型夹具只有一个必需文件，真实清单另用整份回执逐项做缺失测试。
+        minimal = {fid: {"scripts/workflow.R"} for fid in ("APIM", "APIMeM")}
+        patch = mock.patch.dict(registry._NATIVE_INPUTS, minimal)
+        patch.start()
+        self.addCleanup(patch.stop)
         (directory / "scripts").mkdir()
         (directory / "assets").mkdir()
         (directory / "scripts" / "workflow.R").write_bytes(text)
@@ -389,6 +394,48 @@ class NativeReceiptFreshnessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             reg = self._skill(Path(tmp), b"a <- 2\n", {"scripts/workflow.R": "0" * 64}, source="apim_v2_contract")
             self.assertEqual(registry.stale_native_receipts(reg, Path(tmp)), [])
+
+
+    def test_every_published_native_input_has_a_coverage_rule(self):
+        # 对现有每一项分别移除一条记录，不能靠当前映射自证完整。
+        reg = registry.load()
+        published = {}
+        for fid, fam in reg["families"].items():
+            evidence = fam["evidence"]["native_synthetic"]
+            if evidence["status"] == "pass":
+                published.setdefault(evidence["source"], []).append(fid)
+        for source, families in published.items():
+            root = registry.SKILL_ROOT
+            code = json.loads((root / source).read_bytes())["code_sha256"]
+            self.assertFalse(registry._native_coverage(source, families, code, root))
+            for rel in code:
+                with self.subTest(source=source, rel=rel):
+                    reduced = dict(code)
+                    del reduced[rel]
+                    issues = registry._native_coverage(source, families, reduced, root)
+                    self.assertIn(rel, str(issues))
+
+    def test_future_ch5_receipt_needs_each_of_seven_inputs_without_real_swap_files(self):
+        # 由注册表的真实历史原件和已发布模板独立构造，不能复用补件弥补新回执漏项。
+        root = registry.SKILL_ROOT
+        code = registry.ch5.prepare_inputs(root)["code_sha256"]
+        self.assertEqual(len(code), 7)
+        for fid in ("MED", "MODMED"):
+            self.assertEqual(registry._native_coverage(self.SOURCE, [fid], code, root), [])
+            for rel in code:
+                with self.subTest(fid=fid, rel=rel):
+                    reduced = dict(code)
+                    del reduced[rel]
+                    self.assertIn(rel, str(registry._native_coverage(self.SOURCE, [fid], reduced, root)))
+
+    def test_unregistered_family_native_inputs_cannot_pass_silently(self):
+        found = registry._native_coverage(self.SOURCE, ["NEW_FAMILY"], {}, registry.SKILL_ROOT)
+        self.assertIn("no native input contract for NEW_FAMILY", str(found))
+
+    def test_new_other_growth_receipt_must_include_synthetic_data_builder(self):
+        code = json.loads((registry.SKILL_ROOT / registry.ch5.SOURCE).read_bytes())["code_sha256"]
+        result = registry._native_coverage(self.SOURCE, ["OTHER_GROWTH"], code, registry.SKILL_ROOT)
+        self.assertIn("scripts/test_other_growth_compile_20261105.R", str(result))
 
 
 class StrictGateCliTests(unittest.TestCase):
@@ -498,6 +545,63 @@ class StrictGateCliTests(unittest.TestCase):
         self.assertEqual(relaxed.returncode, 0, relaxed.stdout)
         self.assertIn("scripts/workflow.R changed since this native synthetic receipt (APIM)", relaxed.stdout)
         self.assertRejected(self.run_case(mutate_reg=stale_native), "rerun native synthetic acceptance")
+
+    @staticmethod
+    def _ch5_receipt(reg, skill, source):
+        for fid in ("MED", "MODMED"):
+            reg["families"][fid]["evidence"]["native_synthetic"] = {"status": "pass", "source": source}
+
+    def test_new_ch5_template_omission_warns_once_and_fails_strict(self):
+        rel = "assets/ch5/linear_mediation_template.txt"
+        def missing_pin(reg, skill):
+            source = "assets/new_native.json"
+            self._ch5_receipt(reg, skill, source)
+            pins = registry.ch5.prepare_inputs(skill)["code_sha256"]
+            del pins[rel]
+            (skill / source).write_text(json.dumps({"status": "PASS", "code_sha256": pins}), encoding="utf-8")
+        relaxed = self.run_case(mutate_reg=missing_pin, strict=False)
+        self.assertEqual(relaxed.returncode, 0, relaxed.stdout)
+        self.assertEqual(relaxed.stdout.count("native code_sha256 missing required inputs"), 1)
+        self.assertRejected(self.run_case(mutate_reg=missing_pin), rel)
+
+    def test_future_ch5_receipt_no_longer_needs_supplement_but_must_match_template(self):
+        def future(reg, skill):
+            source = "assets/new_native.json"
+            self._ch5_receipt(reg, skill, source)
+            pins = registry.ch5.prepare_inputs(skill)["code_sha256"]
+            (skill / source).write_text(json.dumps({"status": "PASS", "code_sha256": pins}), encoding="utf-8")
+            reg["families"]["PP_LGCM"]["evidence"]["native_synthetic"] = {
+                "status": "pass", "source": registry.ch5.SOURCE}
+            (skill / registry.ch5.SUPPLEMENT).unlink()
+        result = self.run_case(mutate_reg=future)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        template = "assets/ch5/moderated_mediation_mg_template.txt"
+        self.assertRejected(self.run_case(mutate_reg=future, mutate_tree=lambda s: (s / template).write_bytes(b"changed")),
+                            template + " changed since this native synthetic receipt")
+
+    def test_plain_document_cannot_establish_native_acceptance(self):
+        def doc_only(reg, skill):
+            self._ch5_receipt(reg, skill, "README.md")
+        self.assertRejected(self.run_case(mutate_reg=doc_only, strict=False), "pass requires a native JSON receipt")
+
+    def test_ch5_offline_input_plan_cannot_replace_a_native_receipt(self):
+        def plan_only(reg, skill):
+            source = "assets/input_plan.json"
+            self._ch5_receipt(reg, skill, source)
+            (skill / source).write_text(json.dumps(registry.ch5.prepare_inputs(skill)), encoding="utf-8")
+        self.assertRejected(self.run_case(mutate_reg=plan_only), "requires a PASS receipt")
+
+    def test_historical_ch5_needs_exact_supplement_and_matching_templates(self):
+        def historical(reg, skill):
+            self._ch5_receipt(reg, skill, registry.ch5.SOURCE)
+        result = self.run_case(mutate_reg=historical)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertRejected(self.run_case(mutate_reg=historical,
+                                          mutate_tree=lambda s: (s / registry.ch5.SUPPLEMENT).unlink()),
+                            registry.ch5.SUPPLEMENT)
+        template = "assets/ch5/counterfactual_mediation_template.txt"
+        self.assertRejected(self.run_case(mutate_reg=historical,
+                                          mutate_tree=lambda s: (s / template).write_bytes(b"changed")), template)
 
     def test_noop_workflow_with_runner_in_comment_rejected(self):
         # REVIEW-PR80-001 R3：合法 YAML，唯一步骤是 echo，runner 只出现在注释里

@@ -1,0 +1,13 @@
+{
+  "kind": "ch5_published_inputs_only_v1",
+  "revision": "178dd1e979c5eaeddfd26947b94c032c183bd05e",
+  "source": "assets/native_acceptance_20261115.json",
+  "source_sha256": "97b07966ec0e6758b47e7e1a75287bd142eb532ae1e9715e712e7d42546a18af",
+  "native_rerun": "pending",
+  "template_sha256": {
+    "assets/ch5/counterfactual_mediation_template.txt": "4d506f692c671de6617d6eb57b305b908d53b3ca19de827c7f16ae80790e3f5a",
+    "assets/ch5/linear_mediation_template.txt": "3a63c519614d774501e29d2da8efd1194bdce4a3f0d5e182a5bb15757242d0c7",
+    "assets/ch5/moderated_mediation_cat_template.txt": "5767df59173e3ef4233535dd5821ed9acadab66b1bc091ed52b784be8408b30f",
+    "assets/ch5/moderated_mediation_mg_template.txt": "5cb357f045de97cdf3dfaee22f5efb705c1efa8674c03287f7cd35b5d3ca87e1"
+  }
+}
