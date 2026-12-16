@@ -28,7 +28,10 @@ separately from CRAN and is not included in this repository:
 posit-dev/mcptools and finite-sample/rmcp are compared in the README as
 similar projects. No code from them is used.
 
-The screenshots in docs/assets/features-overview.png are frames of the
-2026-11-15 recording of a synthetic-data demonstration that the demo videos
-were cut from. The table image is a LibreOffice rendering of the Table_1.docx
-written in that run. The diagrams were drawn for this repository.
+Figure 1 in docs/assets/features-overview.png combines two foreground macOS
+window captures from 2026-12-17 with Console crops from the 2026-11-15
+synthetic demo. RStudio reread the synthetic input and recorded CSV files.
+Microsoft Word displayed a read-only copy of that run's Table_1.docx.
+The submission and prompt are separate crops of frame 427. The six checks
+come from frame 1561. The numbered labels sit outside the captures.
+The diagrams were drawn for this repository.
