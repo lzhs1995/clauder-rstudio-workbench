@@ -47,17 +47,17 @@ ClaudeR 提供 RStudio addin 與 MCP bridge；本專案整理安裝、執行、�
 
 ## 功能
 
-<p align="center"><img src="docs/assets/features-overview.png" width="100%" alt="圖 1：錄影 0:55 的 RStudio 視窗 clauder-demo；編號標出視窗標題、Console 中的審計輸出、非同步工作 2f95f434、顯示 agent 物件的 Environment 面板與六項校驗；右側是生成的三線表 Table_1.docx；下方是 0:15 工作執行期間空出的 Console 提示符"></p>
-<p align="center">圖 1. 功能總覽（2026-11-15 錄影畫面，合成資料）</p>
+<p align="center"><img src="docs/assets/features-overview.png" width="100%" alt="RStudio 顯示 1,200 筆合成資料，兩組各 704 和 496 筆。Word 開啟產出的表 1。Console 局部畫面顯示背景工作、可用的提示符與六項通過的檢查。"></p>
+<p align="center">圖 1．從合成資料到通過校驗的 Word 表格 · <a href="docs/assets/features-overview.png">查看原圖</a></p>
 
-編號與圖 1 對應。a、c 兩格是[兩段示範影片](#示範影片)所剪輯之原始錄影的第 1561 幀（0:55）與第 427 幀（0:15），未經修改。b 格是該次執行自己寫出的 `Table_1.docx`，為製圖以 LibreOffice 渲染。錄影時使用 ClaudeR `0.14.1.9002` 與 `comparegroups-guide` 0.6.1；0.7.0 候選版固定 ClaudeR `0.16.6.9001`。
+**兩組各有 704 和 496 筆資料，Console 的六項檢查全數通過。** 上方兩個視窗拍攝於 2026-12-17 的複查。第 3、5 項取自 2026-11-15 [示範](#示範影片)的原始錄影。當時使用 ClaudeR `0.14.1.9002` 與 `comparegroups-guide` 0.6.1。0.7.0 候選版固定使用 ClaudeR `0.16.6.9001`。
 
-1. **具名會話。** agent 列出 ClaudeR 會話後按名稱連接。示範中 Codex 透過連接埠 8789 的 ClaudeR 會話 `demo`，在 RStudio 專案 `clauder-demo` 裡工作。
-2. **在使用者看得到的 Console 執行。** agent 送出的程式碼連同輸出顯示在 Console，前面有 `### LLM [agent-…] ###` 標頭。審計輸出 R 4.6.1、1,200 列與 1,200 人、兩組 704 與 496 人、缺失 24 與 36 筆、重複 ID 0 筆。
-3. **非同步工作。** `execute_r_async` 在背景 R 程序執行長程式碼，`get_async_result` 取回進度與結果。工作 `2f95f434` 在 0:10 至 0:20 執行 `cg_run()`，期間 Console 提示符保持可用（c 格）。fan-out 工具可同時執行多個此類工作，見英文版 [Running the CMAverse fan-out workflow](README.md#running-the-cmaverse-fan-out-workflow)。
-4. **共用 Environment。** agent 建立的物件留在使用者的會話裡。Environment 面板列出 `demo_data`（1,200 obs. of 8 variables）、輸入雜湊 `demo_hash_before` 與所需套件版本。
-5. **獨立校驗。** `cg_validate_outputs()` 在另一次呼叫中重新開啟輸出，回報 `VALIDATION: PASS` 與六項檢查：DOCX 可重開、確為三線表、數值與顯示文字一致、manifest 雜湊一致、輸入未改動。
-6. **Table 1 與其紀錄。** 工作寫出 `Table_1.docx`、數值與顯示用 CSV、R 物件 RDS、metadata、`manifest.csv`、`validation.csv` 與 `SHA256SUMS.txt`；後者列出其餘 7 個檔案。
+1. **RStudio 專案。** 錄影中 Codex 選用 `clauder-demo` 專案的具名 ClaudeR 工作階段 `demo`。圖中另開本機專案，重新讀取合成資料和當時儲存的結果。
+2. **Console 核對。** 複查程式在 1,200 列中計得 1,200 個相異 ID，教育程度缺失 24 筆，自評健康缺失 36 筆。
+3. **背景工作。** 0:15 的兩處 Console 局部畫面分別顯示工作 `2f95f434` 已提交及提示符可用。代理透過 `execute_r_async` 執行 `cg_run()`，用 `get_async_result` 查詢進度。詳見英文版[並行工作](README.md#running-the-cmaverse-fan-out-workflow)。
+4. **Environment。** 複查專案在 Console 旁列出輸入資料、表格顯示內容和儲存的校驗紀錄。
+5. **獨立校驗。** 另一次呼叫 `cg_validate_outputs()` 後，原始錄影 0:55 的 Console 顯示 `VALIDATION: PASS`。DOCX 可重開、表格符合三線規格、數值與顯示文字分別相符、檔案雜湊相符、輸入維持不變。新拍的 RStudio 視窗另列當時 `validation.csv` 儲存的 11 筆紀錄。
+6. **Word 成果。** Word 開啟原始 `Table_1.docx` 的唯讀副本。同次工作另產生數值與顯示用 CSV、RDS、詮釋資料、檔案清單、校驗紀錄及涵蓋七個檔案的雜湊清單。詳見英文版[產生表格](README.md#running-a-comparegroups-descriptive-table)。
 
 錄影看不到檢查工具與安裝固定；它們的位置見圖 2。
 

@@ -69,39 +69,35 @@ for pacing and intercut with explanation cards; it is not an uninterrupted recor
 
 ## Features
 
-<p align="center"><img src="docs/assets/features-overview.png" width="100%" alt="Figure 1: the RStudio window clauder-demo at 0:55 of the recording; numbered marks show the window title, the audit printed in the Console, the async job 2f95f434, the Environment pane with the agent's objects and the six validation checks; next to it the generated three-line Table_1.docx; below, the Console prompt free at 0:15 while the job runs"></p>
-<p align="center">Figure 1. Features overview (frames from the 2026-11-15 recording, synthetic data)</p>
+<p align="center"><img src="docs/assets/features-overview.png" width="100%" alt="RStudio shows 1,200 synthetic records in groups of 704 and 496. Word displays the generated Table 1. Console excerpts show the async job, the available prompt and six successful checks."></p>
+<p align="center">Figure 1. From synthetic records to a checked Word table · <a href="docs/assets/features-overview.png">Full resolution</a></p>
 
-The numbers match Figure 1. Panels a and c are unedited frames 1561 (0:55) and
-427 (0:15) of the raw recording that both [demo videos](#demo) were cut from.
-Panel b is the run's own `Table_1.docx`, rendered with LibreOffice for the
-figure. The recording used ClaudeR `0.14.1.9002` and `comparegroups-guide`
-0.6.1; the 0.7.0 candidate pins ClaudeR `0.16.6.9001`.
+**The two groups contain 704 and 496 records. All six Console checks passed.**
+The two windows show a follow-up review on 2026-12-17. The excerpts under
+3 and 5 come from the original 2026-11-15 [demo](#demo) recording, which
+used ClaudeR `0.14.1.9002` and `comparegroups-guide` 0.6.1. The 0.7.0
+candidate pins ClaudeR `0.16.6.9001`.
 
-1. **A named session.** The agent lists the ClaudeR sessions and connects to
-   one by name. In the demo, Codex worked in the RStudio project
-   `clauder-demo` through the ClaudeR session `demo` on port 8789.
-2. **Work in the person's Console.** Code the agent sends is echoed in the
-   visible Console under a `### LLM [agent-…] ###` header, with its output.
-   The audit printed R 4.6.1, 1,200 rows and people, groups of 704 and 496,
-   24 and 36 missing values and 0 duplicate IDs.
-3. **Async jobs.** `execute_r_async` runs long code in a background R process
-   and `get_async_result` returns its progress and result. Job `2f95f434` ran
-   `cg_run()` from 0:10 to 0:20 while the Console prompt stayed free
-   (panel c). The fan-out harness runs several such jobs at once; see
-   [Running the CMAverse fan-out workflow](#running-the-cmaverse-fan-out-workflow).
-4. **One shared Environment.** Objects the agent creates live in the person's
-   session. The Environment pane shows `demo_data` (1,200 obs. of 8
-   variables), the input hash `demo_hash_before` and the required package
-   versions.
-5. **Independent validation.** In a separate call, `cg_validate_outputs()`
-   reopens the outputs and reports `VALIDATION: PASS` with six checks: the
-   DOCX reopens, the table is a true three-line table, numbers and display
-   text match, the manifest hashes match and the input is unchanged. See
-   [Running a compareGroups descriptive table](#running-a-comparegroups-descriptive-table).
-6. **Table 1 with its records.** The job writes `Table_1.docx`, numeric and
-   display CSV files, an RDS of the R objects, metadata, `manifest.csv`,
-   `validation.csv` and `SHA256SUMS.txt`, which lists the other 7 files.
+1. **RStudio project.** In the recording, Codex selected the named ClaudeR
+   session `demo` in the `clauder-demo` project. The window above shows a
+   separate local project that reread the synthetic input and saved results.
+2. **Console audit.** The follow-up script counted 1,200 distinct IDs across
+   1,200 rows, 24 missing education values and 36 missing self-ratings.
+3. **Background job.** At 0:15 the original Console shows the submission of
+   job `2f95f434` and an available prompt in two separate crops. The agent
+   used `execute_r_async` to run `cg_run()` and `get_async_result` to check
+   its progress. See [parallel jobs](#running-the-cmaverse-fan-out-workflow).
+4. **Environment.** The review project shows the input, the display table
+   and the saved validation records alongside the Console.
+5. **Independent validation.** At 0:55 the original Console reports
+   `VALIDATION: PASS` after a separate call to `cg_validate_outputs()`.
+   The DOCX reopened, the table had three rules, numbers and display text
+   matched, file hashes matched and the input stayed unchanged. The 11 rows
+   in the new RStudio window come from the run’s saved `validation.csv`.
+6. **Word output.** Word opened a read-only copy of the original
+   `Table_1.docx`. The job also produced numeric and display CSVs, an RDS,
+   metadata, a manifest, validation records and a checksum list covering
+   seven files. See [how to generate a table](#running-a-comparegroups-descriptive-table).
 
 The checking harness and the install pinning are not visible in the
 recording; Figure 2 shows where they sit.
