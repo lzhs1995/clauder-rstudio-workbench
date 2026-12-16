@@ -174,8 +174,9 @@ ch7_parse_savedata_layout <- function(out_lines) {
   while (j <= length(out_lines)) {
     ln <- trimws(out_lines[j])
     if (!nzchar(ln)) break
-    # Stop cleanly ONLY at recognized subsequent Mplus SAVEDATA summary lines
-    if (grepl("^(Save file|Record length|Format statement|Save file format|Number of records|THE MODEL|SAVEDATA|DIAGRAM|PLOT|TECH)", ln, ignore.case = TRUE)) {
+    # Stop cleanly ONLY at recognized full Mplus SAVEDATA footer / next-section headers
+    # (never match bare variable prefixes like TECHIDX/TECHUSE/PLOTGRP/PLOTSIZE!)
+    if (grepl("^(Save file|Save file format|Save file record length|Record length|Format statement|Number of records|THE MODEL|SAVEDATA INFORMATION|DIAGRAM INFORMATION|PLOT INFORMATION|TECHNICAL [0-9]+ OUTPUT)\\b", ln, ignore.case = TRUE)) {
       break
     }
     toks <- strsplit(ln, "\\s+")[[1]]
@@ -277,9 +278,10 @@ ch7_check_savedata_header_policy <- function(printed_col_names,
          paste(dup_keys, collapse = ", "))
   }
 
-  # Validate explicit positional_map binding both printed name AND full original name (catches non-key swaps!)
+  # Validate explicit positional_map binding printed names, full original names, AND refusing conflicting explicit long names
   pos_verified <- FALSE
   all_cols_disambiguated <- (length(p_dups) == 0L)
+  full_names_verified <- !is.null(o_full) || all(nchar(k_full) <= 8L)
   resolved_positions <- setNames(match(k_t8, p_up), k_full)
   if (!is.null(positional_map)) {
     if (!is.numeric(positional_map) || is.null(names(positional_map)) ||
@@ -293,8 +295,29 @@ ch7_check_savedata_header_policy <- function(printed_col_names,
     if (any(pm_idx < 1L | pm_idx > length(p_up)) || anyDuplicated(pm_idx) || anyDuplicated(pm_full)) {
       stop("SAVEDATA_POSITIONAL_MAP_INVALID: Positions or names out of bounds or duplicated.")
     }
-    if (!all(k_full %in% pm_full) && !all(k_t8 %in% pm_t8)) {
-      stop("SAVEDATA_POSITIONAL_MAP_INVALID: positional_map must include all critical key_cols.")
+    # Match each key_col strictly: exact full name match OR 8-char printed name ONLY if positional_map did NOT specify a conflicting long name
+    key_match_idx <- integer(length(k_full))
+    for (ki in seq_along(k_full)) {
+      exact_i <- match(k_full[ki], pm_full)
+      if (!is.na(exact_i)) {
+        key_match_idx[ki] <- exact_i
+      } else {
+        t8_hits <- which(pm_t8 == k_t8[ki])
+        if (length(t8_hits) == 0L) {
+          stop(sprintf("SAVEDATA_POSITIONAL_MAP_INVALID: positional_map missing critical key '%s'.", k_full[ki]))
+        }
+        if (length(t8_hits) > 1L) {
+          stop(sprintf("SAVEDATA_POSITIONAL_MAP_AMBIGUOUS: Multiple positional_map entries share 8-char prefix '%s'.", k_t8[ki]))
+        }
+        pm_cand <- pm_full[t8_hits[1L]]
+        # Refuse explicit conflicting long names (e.g., key 'LONGNAME1' vs positional_map 'LONGNAME2'!)
+        if (!identical(pm_cand, k_t8[ki])) {
+          stop(sprintf("SAVEDATA_POSITIONAL_MAP_NAME_CONFLICT: Key '%s' conflicts with explicit positional_map name '%s'.",
+                       k_full[ki], pm_cand))
+        }
+        key_match_idx[ki] <- t8_hits[1L]
+        if (nchar(k_full[ki]) > 8L) full_names_verified <- FALSE
+      }
     }
     for (i in seq_along(pm_full)) {
       if (!identical(p_up[pm_idx[i]], pm_t8[i])) {
@@ -306,7 +329,6 @@ ch7_check_savedata_header_policy <- function(printed_col_names,
                      pm_idx[i], o_full[pm_idx[i]], pm_full[i]))
       }
     }
-    key_match_idx <- ifelse(k_full %in% pm_full, match(k_full, pm_full), match(k_t8, pm_t8))
     resolved_positions <- setNames(pm_idx[key_match_idx], k_full)
     pos_verified <- TRUE
     if (length(pm_idx) == length(p_up) && !is.null(o_full) && !is.null(col_formats)) {
@@ -329,6 +351,7 @@ ch7_check_savedata_header_policy <- function(printed_col_names,
         n_cols = length(p_up),
         nonkey_duplicates = p_dups,
         nonkey_disambiguated = FALSE,
+        full_names_verified = full_names_verified,
         requires_positional_map = TRUE,
         resolved_positions = resolved_positions
       ))
@@ -339,6 +362,7 @@ ch7_check_savedata_header_policy <- function(printed_col_names,
       n_cols = length(p_up),
       nonkey_duplicates = p_dups,
       nonkey_disambiguated = all_cols_disambiguated,
+      full_names_verified = full_names_verified,
       requires_positional_map = TRUE,
       resolved_positions = resolved_positions
     ))
@@ -346,10 +370,11 @@ ch7_check_savedata_header_policy <- function(printed_col_names,
 
   list(
     pass = TRUE,
-    status = "PASS_STRICT_UNIQUE",
+    status = if (full_names_verified) "PASS_STRICT_UNIQUE" else "PASS_PRINTED_8CHAR_UNIQUE_FULL_NAMES_UNVERIFIED",
     n_cols = length(p_up),
     nonkey_duplicates = p_dups,
     nonkey_disambiguated = TRUE,
+    full_names_verified = full_names_verified,
     requires_positional_map = FALSE,
     resolved_positions = resolved_positions
   )
@@ -472,10 +497,11 @@ ch7_summarize_estimated_patterns <- function(df, K, T_waves, has_G, total_n = NU
       # Archival readback mode ALWAYS masks G shares to NA regardless of structure_check
       g_shares_interpretable <- FALSE
     } else if (T_waves == 2L) {
-      req_sc <- c("schema", "T_waves", "K", "has_G", "status",
+      req_sc <- c("schema", "ok", "T_waves", "K", "has_G", "status",
                   "interpretable_g_shares", "extra_constraints_declared_by_caller", "identification_reviewed")
       if (!is.list(structure_check) || !all(req_sc %in% names(structure_check)) ||
           !identical(structure_check$schema, "ch7_mslta_identifiability_check/v1") ||
+          !isTRUE(structure_check$ok) ||
           !identical(structure_check$T_waves, T_waves) ||
           !identical(structure_check$K, K) ||
           !identical(structure_check$has_G, TRUE) ||
@@ -492,6 +518,7 @@ ch7_summarize_estimated_patterns <- function(df, K, T_waves, has_G, total_n = NU
     } else if (T_waves >= 3L) {
       if (!is.null(structure_check)) {
         if (!is.list(structure_check) || !identical(structure_check$schema, "ch7_mslta_identifiability_check/v1") ||
+            !isTRUE(structure_check$ok) ||
             !identical(structure_check$T_waves, T_waves) || !identical(structure_check$K, K) ||
             !identical(structure_check$has_G, TRUE) || !isTRUE(structure_check$interpretable_g_shares)) {
           stop("MISMATCHED_STRUCTURE_CHECK: Supplied structure_check does not match T_waves/K/has_G.")
@@ -503,6 +530,7 @@ ch7_summarize_estimated_patterns <- function(df, K, T_waves, has_G, total_n = NU
     }
   } else if (!is.null(structure_check)) {
     if (!is.list(structure_check) || !identical(structure_check$schema, "ch7_mslta_identifiability_check/v1") ||
+        !isTRUE(structure_check$ok) ||
         !identical(structure_check$T_waves, T_waves) || !identical(structure_check$K, K) ||
         !identical(structure_check$has_G, FALSE)) {
       stop("MISMATCHED_STRUCTURE_CHECK: Supplied structure_check does not match non-G T_waves/K.")
@@ -643,10 +671,44 @@ ch7_summarize_estimated_patterns <- function(df, K, T_waves, has_G, total_n = NU
   res
 }
 
-# 5. Section-anchored Mplus diagnostics parser (R2-B1 hardened: native Mplus inline prefixes + LL conflict + [0,1] Entropy)
+# 5. Section-anchored Mplus diagnostics parser (R3-B2 hardened: INPUT INSTRUCTIONS delimitation via INPUT READING / SUMMARY OF ANALYSIS)
 ch7_parse_mplus_diagnostics <- function(out_lines) {
-  inp_end <- grep("^\\s*INPUT READING TERMINATED NORMALLY\\s*$", out_lines)
-  body <- if (length(inp_end) > 0L) out_lines[seq.int(inp_end[1L] + 1L, length(out_lines))] else out_lines
+  in_echo <- grep("^\\s*INPUT INSTRUCTIONS\\s*$", out_lines)
+  anchors <- grep("^\\s*(INPUT READING TERMINATED NORMALLY|SUMMARY OF ANALYSIS)\\s*$", out_lines)
+
+  if (length(in_echo) > 0L) {
+    after_anchors <- anchors[anchors > in_echo[1L]]
+    if (length(after_anchors) == 0L) {
+      return(list(
+        body_located = FALSE,
+        body_parse_mode = "UNLOCATED_INPUT_ECHO_ONLY",
+        normal_terminated = FALSE,
+        ll_replication_status = "UNLOCATED_BODY",
+        ll_replicated = FALSE,
+        overall_entropy = NA_real_,
+        overall_entropy_status = "UNLOCATED_BODY",
+        g_entropy = NA_real_,
+        g_entropy_status = "UNLOCATED_BODY",
+        auto_fixed_parse_status = "UNLOCATED_BODY",
+        auto_fixed_params = character(0),
+        auto_fixed_params_df = data.frame(
+          param_no = integer(0), model_block = character(0), raw_line = character(0),
+          stringsAsFactors = FALSE
+        )
+      ))
+    }
+    body <- out_lines[seq.int(after_anchors[1L] + 1L, length(out_lines))]
+    body_located <- TRUE
+    body_parse_mode <- "DELIMITED_AFTER_INPUT_ECHO"
+  } else if (length(anchors) > 0L) {
+    body <- out_lines[seq.int(anchors[1L] + 1L, length(out_lines))]
+    body_located <- TRUE
+    body_parse_mode <- "DELIMITED_FRAGMENT_AFTER_ANCHOR"
+  } else {
+    body <- out_lines
+    body_located <- TRUE
+    body_parse_mode <- "BODY_FRAGMENT_ASSUMED_NO_INPUT_ECHO"
+  }
 
   normal_term <- any(grepl("^\\s*THE MODEL ESTIMATION TERMINATED NORMALLY\\s*$", body))
   # Match BOTH standalone lines and native Mplus 'WARNING:  ...' / '*** WARNING' prefixed lines strictly in body
@@ -739,6 +801,8 @@ ch7_parse_mplus_diagnostics <- function(out_lines) {
   )
 
   list(
+    body_located = body_located,
+    body_parse_mode = body_parse_mode,
     normal_terminated = normal_term,
     ll_replication_status = ll_replication_status,
     ll_replicated = identical(ll_replication_status, "REPLICATED"),

@@ -39,7 +39,9 @@ mk_decomp <- function(w, N = 1000) {
   rbind(g1, g2)[, c("G", "C1", "C2", "count")]
 }
 d25 <- mk_decomp(0.25); d50 <- mk_decomp(0.50)
-# Cross-model / incomplete / pending credential borrowing ALL rejected:
+# Cross-model / incomplete / pending / ok=FALSE credential borrowing ALL rejected:
+bad_ok <- rev_ok; bad_ok$ok <- FALSE
+expect_err(ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, structure_check = bad_ok), "UNREVIEWED_OR_MISMATCHED_T2_MSLTA_SUMMARY")
 expect_err(ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, structure_check = no_g_chk), "UNREVIEWED_OR_MISMATCHED_T2_MSLTA_SUMMARY")
 expect_err(ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, structure_check = ch7_check_mslta_t2_identifiability(3L, 4L, TRUE)), "UNREVIEWED_OR_MISMATCHED_T2_MSLTA_SUMMARY")
 expect_err(ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, structure_check = ch7_check_mslta_t2_identifiability(2L, 3L, TRUE, TRUE, TRUE)), "UNREVIEWED_OR_MISMATCHED_T2_MSLTA_SUMMARY")
@@ -94,6 +96,30 @@ synth_layout_out <- c(
 )
 lay <- ch7_parse_savedata_layout(synth_layout_out)
 stopifnot(nrow(lay) == 4L, identical(lay$format[4], "I6"))
+# R3-B1: Valid variable names starting with TECH/PLOT (TECHIDX, PLOTGRP) must NOT truncate subsequent columns!
+lay_tp <- ch7_parse_savedata_layout(c(
+  "  Order and format of variables",
+  "    X1             F10.3",
+  "    TECHIDX        F10.3",
+  "    PLOTGRP        F10.3",
+  "    MLCC1          F10.3",
+  "    ROW_ID         I6",
+  ""
+))
+stopifnot(nrow(lay_tp) == 5L, identical(lay_tp$printed_name[c(2, 3, 5)], c("TECHIDX", "PLOTGRP", "ROW_ID")))
+# Unsupported format AFTER TECHIDX must still be caught!
+expect_err(ch7_parse_savedata_layout(c(
+  "  Order and format of variables",
+  "    TECHIDX        F10.3",
+  "    X2             E12.4",
+  "    ROW_ID         I6"
+)), "SAVEDATA_UNSUPPORTED_FORMAT")
+# Conflicting explicit long name in positional_map when original_col_names is omitted MUST be rejected!
+expect_err(ch7_check_savedata_header_policy(
+  printed_col_names = c("LONGNAME", "ID", "MLCC1"),
+  key_cols = c("LONGNAME1", "ID", "MLCC1"),
+  positional_map = c(LONGNAME2 = 1L, ID = 2L, MLCC1 = 3L)
+), "SAVEDATA_POSITIONAL_MAP_NAME_CONFLICT")
 # Unsupported Fortran format E12.4 MUST fail (never truncate half the table!)
 expect_err(ch7_parse_savedata_layout(c(
   "  Order and format of variables",
@@ -246,6 +272,33 @@ dg_nog <- ch7_parse_mplus_diagnostics(synth_native[-c(14, 15)])
 stopifnot(is.na(dg_nog$g_entropy), identical(dg_nog$g_entropy_status, "MISSING_SECTION"))
 dg_dupg <- ch7_parse_mplus_diagnostics(c(synth_native, "Classification Quality for G", "     Entropy                         0.650"))
 stopifnot(is.na(dg_dupg$g_entropy), identical(dg_dupg$g_entropy_status, "AMBIGUOUS_DUPLICATE_SECTION"))
+# R3-B2: INPUT INSTRUCTIONS without INPUT READING TERMINATED NORMALLY:
+# (a) When SUMMARY OF ANALYSIS IS present (46/57 real Mplus files), delimit cleanly after SUMMARY OF ANALYSIS and ignore TITLE echo!
+dg_sum <- ch7_parse_mplus_diagnostics(c(
+  "INPUT INSTRUCTIONS",
+  "  TITLE:",
+  "    THE MODEL ESTIMATION TERMINATED NORMALLY",
+  "    THE BEST LOGLIKELIHOOD VALUE HAS BEEN REPLICATED.",
+  "    CLASSIFICATION QUALITY",
+  "    Entropy 0.999",
+  "SUMMARY OF ANALYSIS",
+  "THE MODEL ESTIMATION TERMINATED NORMALLY",
+  "WARNING:  THE BEST LOGLIKELIHOOD VALUE WAS NOT REPLICATED.",
+  "CLASSIFICATION QUALITY",
+  "     Entropy                         0.880"
+))
+stopifnot(dg_sum$body_located, identical(dg_sum$body_parse_mode, "DELIMITED_AFTER_INPUT_ECHO"),
+          dg_sum$normal_terminated, identical(dg_sum$ll_replication_status, "NOT_REPLICATED"),
+          abs(dg_sum$overall_entropy - 0.880) < 1e-12, identical(dg_sum$overall_entropy_status, "OK"))
+# (b) When BOTH INPUT READING TERMINATED NORMALLY and SUMMARY OF ANALYSIS are absent after INPUT INSTRUCTIONS -> UNLOCATED_BODY!
+dg_unloc <- ch7_parse_mplus_diagnostics(c(
+  "INPUT INSTRUCTIONS",
+  "  TITLE:",
+  "    THE MODEL ESTIMATION TERMINATED NORMALLY",
+  "    THE BEST LOGLIKELIHOOD VALUE HAS BEEN REPLICATED."
+))
+stopifnot(!dg_unloc$body_located, identical(dg_unloc$body_parse_mode, "UNLOCATED_INPUT_ECHO_ONLY"),
+          !dg_unloc$normal_terminated, identical(dg_unloc$ll_replication_status, "UNLOCATED_BODY"))
 # TITLE-only spoofing
 dg_spoof <- ch7_parse_mplus_diagnostics(c("TITLE: THE MODEL ESTIMATION TERMINATED NORMALLY;", "INPUT READING TERMINATED NORMALLY"))
 stopifnot(!dg_spoof$normal_terminated, identical(dg_spoof$ll_replication_status, "NOT_REPORTED"),
