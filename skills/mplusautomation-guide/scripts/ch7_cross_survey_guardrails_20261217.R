@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Standalone, additive cross-survey LPA/LTA/MS-LTA guardrail & diagnostic helper module
-# (2026-12-17 R2 — Hardened against ALL W2 B1-B5/A1-A3 & W5 B1-B6/A2-A3 findings; public-safe, zero empirical values).
+# (2026-12-17 R3 — Public-safe, zero empirical values, zero local paths).
 
 .ch7_assert_scalar_pos_int <- function(x, name) {
   if (!is.numeric(x) || length(x) != 1L || is.na(x) || !is.finite(x) ||
@@ -32,7 +32,29 @@
   as.numeric(x)
 }
 
-# 1. Strict structural identifiability guard (W2 B1 + W5 B1)
+.ch7_parse_mplus_format_spec <- function(fmt) {
+  if (!is.character(fmt) || length(fmt) != 1L || is.na(fmt) || !nzchar(trimws(fmt))) {
+    stop("SAVEDATA_INVALID_FORMAT: Format must be a non-empty character string.")
+  }
+  fmt_up <- toupper(trimws(fmt))
+  if (grepl("^I[0-9]+$", fmt_up)) {
+    w <- as.integer(sub("^I([0-9]+)$", "\\1", fmt_up))
+    if (is.na(w) || w < 1L) stop(sprintf("SAVEDATA_INVALID_FORMAT: Integer format '%s' must have width >= 1.", fmt))
+    return(list(type = "I", width = w, decimals = 0L, normalized = fmt_up))
+  }
+  if (grepl("^F[0-9]+\\.[0-9]+$", fmt_up)) {
+    m <- regexec("^F([0-9]+)\\.([0-9]+)$", fmt_up)
+    toks <- regmatches(fmt_up, m)[[1]]
+    w <- as.integer(toks[2]); d <- as.integer(toks[3])
+    if (is.na(w) || is.na(d) || w < 1L || d < 0L || (d > 0L && w < d + 2L)) {
+      stop(sprintf("SAVEDATA_INVALID_FORMAT: Real format '%s' has invalid width/decimal combination.", fmt))
+    }
+    return(list(type = "F", width = w, decimals = d, normalized = fmt_up))
+  }
+  stop(sprintf("SAVEDATA_UNSUPPORTED_FORMAT: Unsupported or malformed Mplus format '%s' (expected valid I<w> or F<w>.<d>).", fmt))
+}
+
+# 1. Strict structural identifiability guard (R2-B2 hardened: non-G never authorizes G; T=2 K!=4 requires review)
 ch7_check_mslta_t2_identifiability <- function(T_waves, K, has_G, extra_constraints = FALSE,
                                                identification_reviewed = FALSE) {
   T_waves <- .ch7_assert_scalar_pos_int(T_waves, "T_waves")
@@ -49,15 +71,31 @@ ch7_check_mslta_t2_identifiability <- function(T_waves, K, has_G, extra_constrai
       "use standard 15-parameter two-wave 3-Step LTA instead."
     ))
   }
-  status <- if (has_G && T_waves == 2L && extra_constraints && !identification_reviewed) {
-    "PENDING_MANUAL_IDENTIFICATION_REVIEW"
+
+  if (!has_G) {
+    status <- "STANDARD_NO_G"
+    interpretable_g <- NA
+  } else if (T_waves == 2L) {
+    if (extra_constraints && identification_reviewed) {
+      status <- "REVIEWED_CONSTRAINED_T2_G"
+      interpretable_g <- TRUE
+    } else {
+      status <- "PENDING_MANUAL_IDENTIFICATION_REVIEW"
+      interpretable_g <- FALSE
+    }
+  } else if (T_waves >= 3L) {
+    status <- "IDENTIFIED_MULTI_WAVE_G"
+    interpretable_g <- TRUE
   } else {
-    "IDENTIFIED_OR_STANDARD"
+    status <- "INVALID_SINGLE_WAVE_G"
+    interpretable_g <- FALSE
   }
+
   list(
+    schema = "ch7_mslta_identifiability_check/v1",
     ok = TRUE,
     status = status,
-    interpretable_g_shares = identical(status, "IDENTIFIED_OR_STANDARD"),
+    interpretable_g_shares = interpretable_g,
     T_waves = T_waves,
     K = K,
     has_G = has_G,
@@ -66,7 +104,7 @@ ch7_check_mslta_t2_identifiability <- function(T_waves, K, has_G, extra_constrai
   )
 }
 
-# 2. General profile-permutation logit remapping compatible with BOTH K x K and K x (K-1) shapes (W2 A1 + W5 B3)
+# 2. General profile-permutation logit remapping compatible with BOTH K x K and K x (K-1) shapes
 ch7_remap_step1_logits_general <- function(L_mat, perm, output_shape = c("auto", "square", "reduced")) {
   output_shape <- match.arg(output_shape)
   if (!is.matrix(L_mat) || !is.numeric(L_mat)) stop("INVALID_MATRIX: L_mat must be a numeric matrix.")
@@ -123,7 +161,7 @@ ch7_remap_mlcc_with_perm <- function(old_mlcc, perm) {
   match(as.integer(round(old_mlcc)), perm_i)
 }
 
-# 3a. Parse Mplus SAVEDATA "Order and format of variables" layout (W2 B2)
+# 3a. Parse Mplus SAVEDATA "Order and format of variables" layout (R2-B3: refuses unsupported formats instead of truncating!)
 ch7_parse_savedata_layout <- function(out_lines) {
   hdr <- grep("^\\s*Order and format of variables\\s*$", out_lines, ignore.case = TRUE)
   if (length(hdr) == 0L) stop("SAVEDATA_LAYOUT_MISSING: 'Order and format of variables' block not found.")
@@ -132,16 +170,22 @@ ch7_parse_savedata_layout <- function(out_lines) {
   names_v <- character(0)
   fmts_v <- character(0)
   j <- hdr[1L] + 1L
-  # Skip blank lines immediately after header
   while (j <= length(out_lines) && !nzchar(trimws(out_lines[j]))) j <- j + 1L
   while (j <= length(out_lines)) {
     ln <- trimws(out_lines[j])
     if (!nzchar(ln)) break
-    m <- regexec("^([A-Za-z0-9_#\\.]+)\\s+([IF][0-9]+(?:\\.[0-9]+)?)$", ln)
-    toks <- regmatches(ln, m)[[1]]
-    if (length(toks) != 3L) break
-    names_v <- c(names_v, toupper(toks[2]))
-    fmts_v <- c(fmts_v, toupper(toks[3]))
+    # Stop cleanly ONLY at recognized subsequent Mplus SAVEDATA summary lines
+    if (grepl("^(Save file|Record length|Format statement|Save file format|Number of records|THE MODEL|SAVEDATA|DIAGRAM|PLOT|TECH)", ln, ignore.case = TRUE)) {
+      break
+    }
+    toks <- strsplit(ln, "\\s+")[[1]]
+    if (length(toks) != 2L) {
+      stop(sprintf("SAVEDATA_LAYOUT_MALFORMED_ROW: Cannot parse layout row '%s' without risking truncated column table.", ln))
+    }
+    var_nm <- toupper(toks[1])
+    fmt_spec <- .ch7_parse_mplus_format_spec(toks[2])
+    names_v <- c(names_v, var_nm)
+    fmts_v <- c(fmts_v, fmt_spec$normalized)
     j <- j + 1L
   }
   if (length(names_v) == 0L) stop("SAVEDATA_LAYOUT_EMPTY: No variable/format rows parsed.")
@@ -153,7 +197,7 @@ ch7_parse_savedata_layout <- function(out_lines) {
   )
 }
 
-# 3b. SAVEDATA 8-char truncation & layout binding policy (W2 B2 + W5 B2)
+# 3b. SAVEDATA 8-char truncation & full-name/layout/format binding policy (R2-B3 hardened)
 ch7_check_savedata_header_policy <- function(printed_col_names,
                                              key_cols,
                                              original_col_names = NULL,
@@ -170,68 +214,104 @@ ch7_check_savedata_header_policy <- function(printed_col_names,
   }
   allow_nonkey_positional <- .ch7_assert_scalar_lgl(allow_nonkey_positional, "allow_nonkey_positional")
 
-  trunc8 <- function(v) substr(toupper(trimws(v)), 1L, 8L)
-  p_up <- trunc8(printed_col_names)
-  k_up <- unique(trunc8(key_cols))
+  norm_full <- function(v) toupper(trimws(v))
+  trunc8 <- function(v) substr(norm_full(v), 1L, 8L)
 
-  if (!is.null(col_formats)) {
-    if (!is.character(col_formats) || length(col_formats) != length(printed_col_names) ||
-        anyNA(col_formats) || !all(grepl("^[IF][0-9]+(\\.[0-9]+)?$", toupper(trimws(col_formats))))) {
-      stop("SAVEDATA_FORMATS_INVALID: col_formats must match printed_col_names with valid Mplus I/F formats.")
-    }
+  p_full <- norm_full(printed_col_names)
+  p_up <- trunc8(printed_col_names)
+  k_full <- norm_full(key_cols)
+  if (anyDuplicated(k_full)) {
+    stop("SAVEDATA_KEYS_DUPLICATE_DECL: key_cols contains duplicate entries.")
+  }
+  k_t8 <- trunc8(k_full)
+  if (anyDuplicated(k_t8)) {
+    stop("SAVEDATA_KEY_DUPLICATE: Distinct key_cols collapse to the same 8-char Mplus prefix: ",
+         paste(unique(k_t8[duplicated(k_t8)]), collapse = ", "))
   }
 
+  # Validate col_formats strictly if supplied (rejects I0, F3.5, E12.4, wrong length)
+  if (!is.null(col_formats)) {
+    if (!is.character(col_formats) || length(col_formats) != length(printed_col_names)) {
+      stop("SAVEDATA_FORMATS_INVALID: col_formats must be a character vector matching printed_col_names length.")
+    }
+    for (f in col_formats) .ch7_parse_mplus_format_spec(f)
+  }
+
+  o_full <- NULL
   if (!is.null(original_col_names)) {
     if (!is.character(original_col_names) || length(original_col_names) != length(printed_col_names) ||
         anyNA(original_col_names) || any(!nzchar(trimws(original_col_names)))) {
       stop("SAVEDATA_ORIG_INVALID: original_col_names must match length of printed_col_names.")
     }
-    o_t8 <- trunc8(original_col_names)
+    o_full <- norm_full(original_col_names)
+    if (anyDuplicated(o_full)) {
+      stop("SAVEDATA_ORIG_DUPLICATE: original_col_names contains duplicate full variable names.")
+    }
+    o_t8 <- trunc8(o_full)
     if (!identical(o_t8, p_up)) {
       stop("SAVEDATA_ORIG_PRINTED_MISMATCH: Truncated original_col_names do not match printed_col_names.")
     }
+    # Require EVERY key_col to exist in full original_col_names (prevents LONGNAME1 matching LONGNAME2!)
+    miss_orig <- setdiff(k_full, o_full)
+    if (length(miss_orig) > 0L) {
+      stop("SAVEDATA_KEY_ORIG_MISSING: Declared key_cols absent from original_col_names: ",
+           paste(miss_orig, collapse = ", "))
+    }
     o_dups <- unique(o_t8[duplicated(o_t8)])
-    dup_key_orig <- intersect(k_up, o_dups)
+    dup_key_orig <- intersect(k_t8, o_dups)
     if (length(dup_key_orig) > 0L) {
       stop("SAVEDATA_KEY_DUPLICATE: Critical column(s) collide after 8-char Mplus truncation: ",
            paste(dup_key_orig, collapse = ", "))
     }
   }
 
-  missing_keys <- setdiff(k_up, p_up)
+  missing_keys <- setdiff(k_t8, p_up)
   if (length(missing_keys) > 0L) {
     stop("SAVEDATA_KEY_MISSING: Required critical column(s) absent from SAVEDATA header: ",
          paste(missing_keys, collapse = ", "))
   }
   p_dups <- unique(p_up[duplicated(p_up)])
-  dup_keys <- intersect(k_up, p_dups)
+  dup_keys <- intersect(k_t8, p_dups)
   if (length(dup_keys) > 0L) {
     stop("SAVEDATA_KEY_DUPLICATE: Critical column(s) duplicated in printed SAVEDATA header: ",
          paste(dup_keys, collapse = ", "))
   }
 
-  # Validate explicit positional_map whenever provided (binds each key_col to exact 1-based column position)
+  # Validate explicit positional_map binding both printed name AND full original name (catches non-key swaps!)
   pos_verified <- FALSE
-  resolved_positions <- setNames(match(k_up, p_up), k_up)
+  all_cols_disambiguated <- (length(p_dups) == 0L)
+  resolved_positions <- setNames(match(k_t8, p_up), k_full)
   if (!is.null(positional_map)) {
     if (!is.numeric(positional_map) || is.null(names(positional_map)) ||
         anyNA(positional_map) || any(!is.finite(positional_map)) ||
         any(abs(positional_map - round(positional_map)) > 1e-9)) {
       stop("SAVEDATA_POSITIONAL_MAP_INVALID: positional_map must be a named integer vector of 1-based column indices.")
     }
-    pm_names <- trunc8(names(positional_map))
+    pm_full <- norm_full(names(positional_map))
+    pm_t8 <- trunc8(pm_full)
     pm_idx <- as.integer(round(positional_map))
-    if (any(pm_idx < 1L | pm_idx > length(p_up)) || anyDuplicated(pm_idx) || !all(k_up %in% pm_names)) {
-      stop("SAVEDATA_POSITIONAL_MAP_INVALID: Positions out of bounds, duplicated, or missing critical keys.")
+    if (any(pm_idx < 1L | pm_idx > length(p_up)) || anyDuplicated(pm_idx) || anyDuplicated(pm_full)) {
+      stop("SAVEDATA_POSITIONAL_MAP_INVALID: Positions or names out of bounds or duplicated.")
     }
-    for (i in seq_along(pm_names)) {
-      if (!identical(p_up[pm_idx[i]], pm_names[i])) {
-        stop(sprintf("SAVEDATA_POSITIONAL_MAP_MISMATCH: Position %d has '%s', expected '%s'.",
-                     pm_idx[i], p_up[pm_idx[i]], pm_names[i]))
+    if (!all(k_full %in% pm_full) && !all(k_t8 %in% pm_t8)) {
+      stop("SAVEDATA_POSITIONAL_MAP_INVALID: positional_map must include all critical key_cols.")
+    }
+    for (i in seq_along(pm_full)) {
+      if (!identical(p_up[pm_idx[i]], pm_t8[i])) {
+        stop(sprintf("SAVEDATA_POSITIONAL_MAP_MISMATCH: Position %d has printed '%s', expected '%s'.",
+                     pm_idx[i], p_up[pm_idx[i]], pm_t8[i]))
+      }
+      if (!is.null(o_full) && !identical(o_full[pm_idx[i]], pm_full[i])) {
+        stop(sprintf("SAVEDATA_POSITIONAL_MAP_ORIG_MISMATCH: Position %d has original '%s', expected '%s'.",
+                     pm_idx[i], o_full[pm_idx[i]], pm_full[i]))
       }
     }
-    resolved_positions <- setNames(pm_idx[match(k_up, pm_names)], k_up)
+    key_match_idx <- ifelse(k_full %in% pm_full, match(k_full, pm_full), match(k_t8, pm_t8))
+    resolved_positions <- setNames(pm_idx[key_match_idx], k_full)
     pos_verified <- TRUE
+    if (length(pm_idx) == length(p_up) && !is.null(o_full) && !is.null(col_formats)) {
+      all_cols_disambiguated <- TRUE
+    }
   }
 
   if (length(p_dups) > 0L) {
@@ -239,29 +319,43 @@ ch7_check_savedata_header_policy <- function(printed_col_names,
       stop("SAVEDATA_NONKEY_DUPLICATE: Duplicate column(s) rejected in strict default mode: ",
            paste(p_dups, collapse = ", "))
     }
+    if (is.null(col_formats)) {
+      stop("SAVEDATA_FORMATS_REQUIRED: col_formats must be supplied when allow_nonkey_positional=TRUE with duplicates.")
+    }
     if (!pos_verified) {
       return(list(
         pass = FALSE,
         status = "PENDING_POSITIONAL_MAP_VERIFICATION",
         n_cols = length(p_up),
         nonkey_duplicates = p_dups,
+        nonkey_disambiguated = FALSE,
         requires_positional_map = TRUE,
         resolved_positions = resolved_positions
       ))
     }
+    return(list(
+      pass = TRUE,
+      status = if (all_cols_disambiguated) "PASS_FULL_LAYOUT_DISAMBIGUATED" else "PASS_KEYS_POSITIONALLY_BOUND_NONKEY_UNRESOLVED",
+      n_cols = length(p_up),
+      nonkey_duplicates = p_dups,
+      nonkey_disambiguated = all_cols_disambiguated,
+      requires_positional_map = TRUE,
+      resolved_positions = resolved_positions
+    ))
   }
 
   list(
     pass = TRUE,
-    status = if (length(p_dups) > 0L) "PASS_WITH_VERIFIED_POSITIONAL_MAP" else "PASS_STRICT_UNIQUE",
+    status = "PASS_STRICT_UNIQUE",
     n_cols = length(p_up),
     nonkey_duplicates = p_dups,
-    requires_positional_map = length(p_dups) > 0L,
+    nonkey_disambiguated = TRUE,
+    requires_positional_map = FALSE,
     resolved_positions = resolved_positions
   )
 }
 
-# 3c. Dynamic proxy ID capacity + I<w>/F<w>.<d> format check + lossless write/readback verification (W2 B2 + W5 A2)
+# 3c. Dynamic proxy ID capacity + I<w>/F<w>.<d> format check + lossless write/readback verification
 ch7_check_proxy_id_capacity <- function(source_ids, max_integer_width = 7L,
                                         savedata_format = NULL, verify_roundtrip = FALSE) {
   if (!is.character(source_ids) || length(source_ids) == 0L ||
@@ -279,25 +373,13 @@ ch7_check_proxy_id_capacity <- function(source_ids, max_integer_width = 7L,
     stop(sprintf("PROXY_ID_OVERFLOW: Analytic N=%d exceeds %d-digit proxy capacity (%.0f).", n, w, cap))
   }
 
-  fmt_type <- NULL; fw <- NULL; fd <- 0L
+  fmt_spec <- NULL
   if (!is.null(savedata_format)) {
-    fmt_up <- toupper(trimws(savedata_format))
-    if (grepl("^I[0-9]+$", fmt_up)) {
-      fmt_type <- "I"
-      fw <- as.integer(sub("^I([0-9]+)$", "\\1", fmt_up))
-      fd <- 0L
-    } else if (grepl("^F[0-9]+\\.[0-9]+$", fmt_up)) {
-      fmt_type <- "F"
-      m <- regexec("^F([0-9]+)\\.([0-9]+)$", fmt_up)
-      toks <- regmatches(fmt_up, m)[[1]]
-      fw <- as.integer(toks[2]); fd <- as.integer(toks[3])
-    } else {
-      stop("INVALID_SAVEDATA_FORMAT: Expected Mplus format like 'I5', 'I6', or 'F10.3'.")
-    }
-    needed_chars <- nchar(as.character(n)) + (if (fd > 0L) (fd + 1L) else 0L)
-    if (needed_chars > fw) {
+    fmt_spec <- .ch7_parse_mplus_format_spec(savedata_format)
+    needed_chars <- nchar(as.character(n)) + (if (fmt_spec$decimals > 0L) (fmt_spec$decimals + 1L) else 0L)
+    if (needed_chars > fmt_spec$width) {
       stop(sprintf("SAVEDATA_FORMAT_OVERFLOW: Max proxy ID %d requires %d chars under %s (width %d).",
-                   n, needed_chars, savedata_format, fw))
+                   n, needed_chars, savedata_format, fmt_spec$width))
     }
   }
 
@@ -306,13 +388,13 @@ ch7_check_proxy_id_capacity <- function(source_ids, max_integer_width = 7L,
   if (verify_roundtrip) {
     tf <- tempfile(fileext = ".dat")
     on.exit(unlink(tf), add = TRUE)
-    if (is.null(fmt_type) || fmt_type == "I") {
-      w_out <- if (is.null(fw)) max(w, nchar(as.character(n))) else fw
+    if (is.null(fmt_spec) || fmt_spec$type == "I") {
+      w_out <- if (is.null(fmt_spec)) max(w, nchar(as.character(n))) else fmt_spec$width
       lines_out <- sprintf(paste0("%", w_out, "d"), proxy)
       if (any(nchar(lines_out) > w_out)) stop("PROXY_ID_ROUNDTRIP_WIDTH_EXCEEDED")
     } else {
-      lines_out <- sprintf(paste0("%", fw, ".", fd, "f"), as.numeric(proxy))
-      if (any(nchar(lines_out) > fw)) stop("PROXY_ID_ROUNDTRIP_WIDTH_EXCEEDED")
+      lines_out <- sprintf(paste0("%", fmt_spec$width, ".", fmt_spec$decimals, "f"), as.numeric(proxy))
+      if (any(nchar(lines_out) > fmt_spec$width)) stop("PROXY_ID_ROUNDTRIP_WIDTH_EXCEEDED")
     }
     writeLines(lines_out, tf)
     rb <- suppressWarnings(as.numeric(trimws(readLines(tf, warn = FALSE))))
@@ -341,7 +423,7 @@ ch7_verify_byte_exact <- function(path_a, path_b) {
   list(byte_exact = identical(raw_a, raw_b), bytes_a = length(raw_a), bytes_b = length(raw_b))
 }
 
-# 4a. Strict LPA class-count conservation bound scaled to printed decimal precision (W2 B4 + W5 B5)
+# 4a. Strict LPA class-count conservation bound scaled to printed decimal precision
 ch7_extract_lpa_min_class_strict <- function(counts, total_n, printed_decimals = 3L) {
   if (is.null(counts) || !is.numeric(counts) || length(counts) == 0L ||
       anyNA(counts) || any(!is.finite(counts))) {
@@ -360,25 +442,70 @@ ch7_extract_lpa_min_class_strict <- function(counts, total_n, printed_decimals =
   list(min_count = min(counts), min_prop = min(counts) / tot, total_count = tot, tol_used = tol)
 }
 
-# 4b. Joint pattern summary with identification guard, precision-scaled conservation, & marginal/flow checks (W2 B1+B4 + W5 B1+B5)
+# 4b. Joint pattern summary (R2-B2 + R2-B4 hardened)
 ch7_summarize_estimated_patterns <- function(df, K, T_waves, has_G, total_n = NULL,
                                              printed_decimals = 3L,
                                              structure_check = NULL,
                                              expected_marginals = NULL,
+                                             expected_marginal_decimals = NULL,
                                              archival_readback_only = FALSE) {
   K <- .ch7_assert_scalar_pos_int(K, "K")
   T_waves <- .ch7_assert_scalar_pos_int(T_waves, "T_waves")
   has_G <- .ch7_assert_scalar_lgl(has_G, "has_G")
   dec <- .ch7_assert_scalar_nonneg_int(printed_decimals, "printed_decimals")
   archival_readback_only <- .ch7_assert_scalar_lgl(archival_readback_only, "archival_readback_only")
+  if (!is.null(expected_marginal_decimals)) {
+    expected_marginal_decimals <- .ch7_assert_scalar_nonneg_int(expected_marginal_decimals, "expected_marginal_decimals")
+  }
 
-  g_shares_interpretable <- TRUE
-  if (has_G && T_waves == 2L && K == 4L) {
-    if (is.null(structure_check) || !isTRUE(structure_check$interpretable_g_shares)) {
-      if (!archival_readback_only) {
-        stop("UNREVIEWED_T2_MSLTA_SUMMARY: Refusing G(2) group-share summary for T=2, K=4 without reviewed identification.")
-      }
+  # R2-B4: Reject duplicate column names in df (prevents duplicate 'count' silent first-col pick!)
+  if (!is.data.frame(df)) stop("PATTERN_INVALID_DF: df must be a data.frame.")
+  if (anyDuplicated(names(df))) {
+    stop("PATTERN_DUPLICATE_COLNAMES: df contains duplicate column names: ",
+         paste(unique(names(df)[duplicated(names(df))]), collapse = ", "))
+  }
+
+  # R2-B2: Strict structure_check binding & archival_readback_only precedence
+  g_shares_interpretable <- NA
+  if (has_G) {
+    if (archival_readback_only) {
+      # Archival readback mode ALWAYS masks G shares to NA regardless of structure_check
       g_shares_interpretable <- FALSE
+    } else if (T_waves == 2L) {
+      req_sc <- c("schema", "T_waves", "K", "has_G", "status",
+                  "interpretable_g_shares", "extra_constraints_declared_by_caller", "identification_reviewed")
+      if (!is.list(structure_check) || !all(req_sc %in% names(structure_check)) ||
+          !identical(structure_check$schema, "ch7_mslta_identifiability_check/v1") ||
+          !identical(structure_check$T_waves, T_waves) ||
+          !identical(structure_check$K, K) ||
+          !identical(structure_check$has_G, TRUE) ||
+          !isTRUE(structure_check$extra_constraints_declared_by_caller) ||
+          !isTRUE(structure_check$identification_reviewed) ||
+          !identical(structure_check$status, "REVIEWED_CONSTRAINED_T2_G") ||
+          !isTRUE(structure_check$interpretable_g_shares)) {
+        stop(sprintf(
+          "UNREVIEWED_OR_MISMATCHED_T2_MSLTA_SUMMARY: Refusing G(2) group-share summary for T=%d, K=%d without matching reviewed structure_check.",
+          T_waves, K
+        ))
+      }
+      g_shares_interpretable <- TRUE
+    } else if (T_waves >= 3L) {
+      if (!is.null(structure_check)) {
+        if (!is.list(structure_check) || !identical(structure_check$schema, "ch7_mslta_identifiability_check/v1") ||
+            !identical(structure_check$T_waves, T_waves) || !identical(structure_check$K, K) ||
+            !identical(structure_check$has_G, TRUE) || !isTRUE(structure_check$interpretable_g_shares)) {
+          stop("MISMATCHED_STRUCTURE_CHECK: Supplied structure_check does not match T_waves/K/has_G.")
+        }
+      }
+      g_shares_interpretable <- TRUE
+    } else {
+      stop("INVALID_SINGLE_WAVE_MSLTA: MS-LTA with G requires T_waves >= 2.")
+    }
+  } else if (!is.null(structure_check)) {
+    if (!is.list(structure_check) || !identical(structure_check$schema, "ch7_mslta_identifiability_check/v1") ||
+        !identical(structure_check$T_waves, T_waves) || !identical(structure_check$K, K) ||
+        !identical(structure_check$has_G, FALSE)) {
+      stop("MISMATCHED_STRUCTURE_CHECK: Supplied structure_check does not match non-G T_waves/K.")
     }
   }
 
@@ -388,29 +515,37 @@ ch7_summarize_estimated_patterns <- function(df, K, T_waves, has_G, total_n = NU
   if (!is.numeric(df$count) || anyNA(df$count) || any(!is.finite(df$count)) || any(df$count < 0)) {
     stop("PATTERN_INVALID_COUNT: Counts must be finite and non-negative.")
   }
+
+  # R2-B4: Strict exact integer validation (rejects 1 + 1e-10!) and canonical integer storage for ALL downstream sums
+  work <- df[, req_cols, drop = FALSE]
   if (has_G) {
-    if (!is.numeric(df$G) || anyNA(df$G) || any(abs(df$G - round(df$G)) > 1e-9) || !all(as.integer(round(df$G)) %in% c(1L, 2L))) {
-      stop("PATTERN_INVALID_G_DOMAIN")
+    gv <- work$G
+    if (!is.numeric(gv) || anyNA(gv) || any(!is.finite(gv)) || any(gv != floor(gv)) || !all(as.integer(gv) %in% c(1L, 2L))) {
+      stop("PATTERN_INVALID_G_DOMAIN: G must contain exact integer values in {1, 2}.")
     }
+    work$G <- as.integer(gv)
   }
   for (t in seq_len(T_waves)) {
-    vals <- df[[paste0("C", t)]]
-    if (!is.numeric(vals) || anyNA(vals) || any(abs(vals - round(vals)) > 1e-9) || !all(as.integer(round(vals)) %in% seq_len(K))) {
-      stop(sprintf("PATTERN_INVALID_CLASS_DOMAIN: C%d", t))
+    cname <- paste0("C", t)
+    vals <- work[[cname]]
+    if (!is.numeric(vals) || anyNA(vals) || any(!is.finite(vals)) || any(vals != floor(vals)) || !all(as.integer(vals) %in% seq_len(K))) {
+      stop(sprintf("PATTERN_INVALID_CLASS_DOMAIN: %s must contain exact integer classes in 1..%d.", cname, K))
     }
+    work[[cname]] <- as.integer(vals)
   }
+
   key_cols <- c(if (has_G) "G", paste0("C", seq_len(T_waves)))
-  keys <- do.call(paste, c(df[key_cols], sep = "-"))
+  keys <- do.call(paste, c(work[key_cols], sep = "-"))
   if (anyDuplicated(keys)) stop("PATTERN_DUPLICATE_KEY")
   expected_n <- (if (has_G) 2L else 1L) * (K ^ T_waves)
   if (length(keys) != expected_n) {
     stop(sprintf("PATTERN_INCOMPLETE_KEYSET: got=%d expected=%d", length(keys), expected_n))
   }
-  tot <- sum(df$count)
+  tot <- sum(work$count)
   if (!is.finite(tot) || tot <= 0) stop("PATTERN_NONPOSITIVE_TOTAL")
 
   n_verified <- FALSE
-  tol <- nrow(df) * 0.5 * (10 ^ (-dec)) + 1e-9
+  tol <- nrow(work) * 0.5 * (10 ^ (-dec)) + 1e-9
   if (!is.null(total_n)) {
     total_n <- .ch7_assert_scalar_pos_int(total_n, "total_n")
     if (abs(tot - total_n) > tol) {
@@ -420,48 +555,65 @@ ch7_summarize_estimated_patterns <- function(df, K, T_waves, has_G, total_n = NU
     n_verified <- TRUE
   }
 
-  changed_any <- rep(FALSE, nrow(df))
+  wave_marginals <- lapply(seq_len(T_waves), function(t) {
+    col <- work[[paste0("C", t)]]
+    vapply(seq_len(K), function(k) sum(work$count[col == k]) / tot, numeric(1))
+  })
+  names(wave_marginals) <- paste0("T", seq_len(T_waves))
+
+  changed_any <- rep(FALSE, nrow(work))
   period_transition_rates <- numeric(max(0L, T_waves - 1L))
   flow_max_err <- 0.0
   if (T_waves >= 2L) {
     for (t in seq_len(T_waves - 1L)) {
-      c_from <- df[[paste0("C", t)]]
-      c_to <- df[[paste0("C", t + 1L)]]
+      c_from <- work[[paste0("C", t)]]
+      c_to <- work[[paste0("C", t + 1L)]]
       step_chg <- c_from != c_to
-      period_transition_rates[t] <- sum(df$count[step_chg]) / tot
+      period_transition_rates[t] <- sum(work$count[step_chg]) / tot
       changed_any <- changed_any | step_chg
-      # Verify flow conservation between period transitions and wave marginals
-      for (k in seq_len(K)) {
-        out_sum <- sum(df$count[c_from == k])
-        stay_plus_out <- sum(df$count[c_from == k & c_to == k]) + sum(df$count[c_from == k & c_to != k])
-        flow_max_err <- max(flow_max_err, abs(out_sum - stay_plus_out))
+      # Full K x K transition matrix verifying BOTH outflow to all j=1..K AND inflow from all i=1..K
+      tmat <- matrix(0.0, nrow = K, ncol = K)
+      for (i in seq_len(K)) {
+        for (j in seq_len(K)) {
+          tmat[i, j] <- sum(work$count[c_from == i & c_to == j])
+        }
       }
+      out_marg <- vapply(seq_len(K), function(i) sum(work$count[c_from == i]), numeric(1))
+      in_marg  <- vapply(seq_len(K), function(j) sum(work$count[c_to == j]), numeric(1))
+      flow_max_err <- max(
+        flow_max_err,
+        abs(sum(tmat) - tot),
+        max(abs(rowSums(tmat) - out_marg)),
+        max(abs(colSums(tmat) - in_marg))
+      )
     }
     names(period_transition_rates) <- paste0("T", seq_len(T_waves - 1L), "_to_T", seq_len(T_waves - 1L) + 1L)
   }
-
-  wave_marginals <- lapply(seq_len(T_waves), function(t) {
-    col <- df[[paste0("C", t)]]
-    vapply(seq_len(K), function(k) sum(df$count[col == k]) / tot, numeric(1))
-  })
-  names(wave_marginals) <- paste0("T", seq_len(T_waves))
 
   marginal_check_status <- "UNCHECKED_NO_EXTERNAL_MARGINALS"
   if (!is.null(expected_marginals)) {
     if (!is.list(expected_marginals) || length(expected_marginals) != T_waves) {
       stop("PATTERN_MARGINALS_INVALID: expected_marginals must be a list of length T_waves.")
     }
-    prop_tol <- tol / tot + 1e-6
+    ext_dec_tol <- if (is.null(expected_marginal_decimals)) 0.0 else (0.5 * (10 ^ (-expected_marginal_decimals)))
+    sum_tol <- (if (is.null(expected_marginal_decimals)) 1e-9 else K * ext_dec_tol + 1e-9)
+    prop_tol <- (tol / tot) + ext_dec_tol + 1e-9
     for (t in seq_len(T_waves)) {
       em <- expected_marginals[[t]]
       if (!is.numeric(em) || length(em) != K || anyNA(em) || any(!is.finite(em))) {
         stop(sprintf("PATTERN_MARGINALS_INVALID: Wave %d expected marginal malformed.", t))
       }
+      if (any(em < 0.0 | em > 1.0)) {
+        stop(sprintf("PATTERN_MARGINALS_OUT_OF_RANGE: Wave %d expected marginal contains probability outside [0, 1].", t))
+      }
+      if (abs(sum(em) - 1.0) > sum_tol) {
+        stop(sprintf("PATTERN_MARGINALS_SUM_INVALID: Wave %d expected marginal sum=%.8f violates sum-to-1 bound %.8f.", t, sum(em), sum_tol))
+      }
       if (max(abs(wave_marginals[[t]] - em)) > prop_tol) {
-        stop(sprintf("PATTERN_MARGINAL_MISMATCH: Wave %d marginal exceeds tolerance %.6f.", t, prop_tol))
+        stop(sprintf("PATTERN_MARGINAL_MISMATCH: Wave %d marginal exceeds tolerance %.8f.", t, prop_tol))
       }
     }
-    marginal_check_status <- "VERIFIED"
+    marginal_check_status <- if (is.null(expected_marginal_decimals)) "VERIFIED_EXACT" else sprintf("VERIFIED_PRINTED_%dDEC", expected_marginal_decimals)
   }
 
   res <- list(
@@ -470,18 +622,18 @@ ch7_summarize_estimated_patterns <- function(df, K, T_waves, has_G, total_n = NU
     n_check_status = if (n_verified) "VERIFIED" else "UNCHECKED_NO_INDEPENDENT_N",
     marginal_check_status = marginal_check_status,
     flow_conservation_max_abs_err = flow_max_err,
-    n_patterns = nrow(df),
+    n_patterns = nrow(work),
     wave_marginals = wave_marginals,
     period_transition_rates = period_transition_rates,
-    ever_transition_rate = sum(df$count[changed_any]) / tot,
-    g_shares_interpretable = if (has_G) g_shares_interpretable else NA
+    ever_transition_rate = sum(work$count[changed_any]) / tot,
+    g_shares_interpretable = g_shares_interpretable
   )
   if (has_G) {
-    if (g_shares_interpretable) {
-      res$mover_group_share <- sum(df$count[df$G == 1L]) / tot
-      res$stayer_group_share <- sum(df$count[df$G == 2L]) / tot
-      stayer_tot <- sum(df$count[df$G == 2L])
-      res$stayer_residual_transition_rate <- if (stayer_tot > 0) sum(df$count[df$G == 2L & changed_any]) / stayer_tot else NA_real_
+    if (isTRUE(g_shares_interpretable)) {
+      res$mover_group_share <- sum(work$count[work$G == 1L]) / tot
+      res$stayer_group_share <- sum(work$count[work$G == 2L]) / tot
+      stayer_tot <- sum(work$count[work$G == 2L])
+      res$stayer_residual_transition_rate <- if (stayer_tot > 0) sum(work$count[work$G == 2L & changed_any]) / stayer_tot else NA_real_
     } else {
       res$mover_group_share <- NA_real_
       res$stayer_group_share <- NA_real_
@@ -491,20 +643,21 @@ ch7_summarize_estimated_patterns <- function(df, K, T_waves, has_G, total_n = NU
   res
 }
 
-# 5. Section-anchored Mplus diagnostics parser (W2 B3 + W5 B4)
+# 5. Section-anchored Mplus diagnostics parser (R2-B1 hardened: native Mplus inline prefixes + LL conflict + [0,1] Entropy)
 ch7_parse_mplus_diagnostics <- function(out_lines) {
   inp_end <- grep("^\\s*INPUT READING TERMINATED NORMALLY\\s*$", out_lines)
   body <- if (length(inp_end) > 0L) out_lines[seq.int(inp_end[1L] + 1L, length(out_lines))] else out_lines
 
   normal_term <- any(grepl("^\\s*THE MODEL ESTIMATION TERMINATED NORMALLY\\s*$", body))
-  ll_rep_yes <- any(grepl("^\\s*THE BEST LOGLIKELIHOOD VALUE HAS BEEN REPLICATED\\.", body))
-  ll_rep_no  <- any(grepl("^\\s*THE BEST LOGLIKELIHOOD VALUE WAS NOT REPLICATED\\.", body))
+  # Match BOTH standalone lines and native Mplus 'WARNING:  ...' / '*** WARNING' prefixed lines strictly in body
+  ll_rep_yes <- any(grepl("^\\s*(?:(?:WARNING:|\\*\\*\\*\\s*WARNING:?)\\s*)?THE BEST LOGLIKELIHOOD VALUE HAS BEEN REPLICATED\\.", body))
+  ll_rep_no  <- any(grepl("^\\s*(?:(?:WARNING:|\\*\\*\\*\\s*WARNING:?)\\s*)?THE BEST LOGLIKELIHOOD VALUE WAS NOT REPLICATED\\.", body))
   ll_replication_status <- if (ll_rep_yes && ll_rep_no) {
     "CONFLICTING"
-  } else if (ll_rep_yes) {
-    "REPLICATED"
   } else if (ll_rep_no) {
     "NOT_REPLICATED"
+  } else if (ll_rep_yes) {
+    "REPLICATED"
   } else {
     "NOT_REPORTED"
   }
@@ -519,10 +672,16 @@ ch7_parse_mplus_diagnostics <- function(out_lines) {
         ln <- lines[j]
         if (grepl("^\\s*Classification Quality for\\b", ln, ignore.case = TRUE) ||
             grepl("^\\s*[A-Z][A-Z ]{4,}\\s*$", ln)) break
-        if (grepl("^\\s*Entropy\\s+[0-9\\.]+", ln)) {
-          val <- suppressWarnings(as.numeric(sub("^\\s*Entropy\\s+([0-9\\.]+).*$", "\\1", ln)))
-          if (is.finite(val)) return(list(value = val, status = "OK"))
-          return(list(value = NA_real_, status = "UNPARSEABLE_VALUE"))
+        if (grepl("^\\s*Entropy\\s+", ln)) {
+          rest <- trimws(sub("^\\s*Entropy\\s+", "", ln))
+          # Must be a single strict numeric token on the line (rejects '0.84oops'!)
+          if (!grepl("^[+-]?[0-9]+(?:\\.[0-9]+)?$", rest)) {
+            return(list(value = NA_real_, status = "UNPARSEABLE_VALUE"))
+          }
+          val <- suppressWarnings(as.numeric(rest))
+          if (!is.finite(val)) return(list(value = NA_real_, status = "UNPARSEABLE_VALUE"))
+          if (val < 0.0 || val > 1.0) return(list(value = NA_real_, status = "OUT_OF_RANGE"))
+          return(list(value = val, status = "OK"))
         }
       }
     }
@@ -534,11 +693,11 @@ ch7_parse_mplus_diagnostics <- function(out_lines) {
   ov_res <- extract_section_entropy(body, cq_idx)
   g_res  <- extract_section_entropy(body, g_idx)
 
-  # Structured auto-fixed parameters parsing with blank-line tolerance & explicit parse status
+  # Match BOTH standalone 'THE FOLLOWING PARAMETERS WERE FIXED:' AND native Mplus 'VARIABLES.  THE FOLLOWING PARAMETERS WERE FIXED:'
   param_nos <- integer(0)
   raw_lines <- character(0)
   model_blocks <- character(0)
-  fix_idx <- grep("^\\s*THE FOLLOWING PARAMETERS WERE FIXED", body, ignore.case = TRUE)
+  fix_idx <- grep("(?:^|\\.)\\s*THE FOLLOWING PARAMETERS WERE FIXED\\b", body, ignore.case = TRUE)
   if (length(fix_idx) > 0L) {
     for (i in fix_idx) {
       j <- i + 1L
@@ -593,7 +752,7 @@ ch7_parse_mplus_diagnostics <- function(out_lines) {
   )
 }
 
-# 6. Strict MLR scaled chi-square difference test (W2 A2 + W5 B6)
+# 6. Strict MLR scaled chi-square difference test (allows 1e-6 numerical rounding tolerance at ll1 == ll0 boundary)
 ch7_mlr_scaled_chisq <- function(ll0, ll1, p0, p1, c0, c1) {
   ll0 <- .ch7_assert_scalar_finite_num(ll0, "ll0")
   ll1 <- .ch7_assert_scalar_finite_num(ll1, "ll1")
@@ -606,7 +765,7 @@ ch7_mlr_scaled_chisq <- function(ll0, ll1, p0, p1, c0, c1) {
   df <- p1 - p0
   if (df <= 0L) stop("MLR_TRD_NONPOSITIVE_DF: Nested alternative model must have strictly more free parameters (p1 > p0).")
   if (ll1 < ll0 - 1e-6) {
-    stop("MLR_TRD_REVERSED_LL: Alternative model has lower log-likelihood than nested null (ll1 < ll0); verify nesting and local optima.")
+    stop("MLR_TRD_REVERSED_LL: Alternative model has lower log-likelihood than nested null (ll1 < ll0 - 1e-6); verify nesting and local optima.")
   }
   cd <- (p0 * c0 - p1 * c1) / (p0 - p1)
   if (!is.finite(cd) || cd <= 0) {

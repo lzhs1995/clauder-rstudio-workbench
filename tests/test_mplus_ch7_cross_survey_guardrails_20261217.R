@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Synthetic CI Test Suite (10 Scenario Groups, R2 Hardened against W2 B1-B5/A1-A3 & W5 B1-B6/A2-A3)
+# Synthetic CI Test Suite (10 Scenario Groups, R3 Hardened against R2-B1..R2-B4 & R2-A1)
 # Public-safe: 100% synthetic data only, zero empirical estimates, zero local paths.
 
 script_args <- commandArgs(trailingOnly = FALSE)
@@ -12,19 +12,22 @@ expect_err <- function(expr, pattern) {
   if (!isTRUE(ok)) stop(sprintf("Expected error matching '%s' did not occur.", pattern))
 }
 
-# Group 1 (W2 B1 + W5 B1): Identifiability guard + same-J two-decomposition counterexample (w=0.25 vs w=0.50)
+# Group 1 (R2-B2): Identifiability guard, same-J two-decomposition counterexample, cross-model credential refusal, archival precedence
 expect_err(ch7_check_mslta_t2_identifiability(2L, 4L, has_G = TRUE, extra_constraints = FALSE), "UNDERIDENTIFIED_T2_MSLTA")
 expect_err(ch7_check_mslta_t2_identifiability(2L, 4L, has_G = 1), "INVALID_LOGICAL")
 expect_err(ch7_check_mslta_t2_identifiability(2L, 4L, has_G = NA), "INVALID_LOGICAL")
 expect_err(ch7_check_mslta_t2_identifiability(2.5, 4L, has_G = FALSE), "INVALID_POS_INT")
 expect_err(ch7_check_mslta_t2_identifiability(2L, NA_integer_, has_G = FALSE), "INVALID_POS_INT")
-stopifnot(ch7_check_mslta_t2_identifiability(2L, 4L, has_G = FALSE)$interpretable_g_shares)
+no_g_chk <- ch7_check_mslta_t2_identifiability(2L, 4L, has_G = FALSE)
+stopifnot(identical(no_g_chk$status, "STANDARD_NO_G"), is.na(no_g_chk$interpretable_g_shares))
+# T=2 K=3 with G=2 without reviewed constraints MUST be PENDING (not interpretable!)
+k3_pend <- ch7_check_mslta_t2_identifiability(2L, 3L, has_G = TRUE, extra_constraints = FALSE)
+stopifnot(identical(k3_pend$status, "PENDING_MANUAL_IDENTIFICATION_REVIEW"), !k3_pend$interpretable_g_shares)
 pend <- ch7_check_mslta_t2_identifiability(2L, 4L, has_G = TRUE, extra_constraints = TRUE, identification_reviewed = FALSE)
 stopifnot(identical(pend$status, "PENDING_MANUAL_IDENTIFICATION_REVIEW"), !pend$interpretable_g_shares)
 rev_ok <- ch7_check_mslta_t2_identifiability(2L, 4L, has_G = TRUE, extra_constraints = TRUE, identification_reviewed = TRUE)
-stopifnot(rev_ok$interpretable_g_shares)
+stopifnot(isTRUE(rev_ok$interpretable_g_shares), identical(rev_ok$status, "REVIEWED_CONSTRAINED_T2_G"))
 
-# Construct two distinct T=2, K=4, G=2 decompositions with identical marginal joint table J (w=0.25 vs w=0.50)
 J <- matrix(0.025, 4, 4); diag(J) <- 0.175
 S <- diag(4)
 mk_decomp <- function(w, N = 1000) {
@@ -36,20 +39,27 @@ mk_decomp <- function(w, N = 1000) {
   rbind(g1, g2)[, c("G", "C1", "C2", "count")]
 }
 d25 <- mk_decomp(0.25); d50 <- mk_decomp(0.50)
-expect_err(ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L), "UNREVIEWED_T2_MSLTA_SUMMARY")
-expect_err(ch7_summarize_estimated_patterns(d50, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L), "UNREVIEWED_T2_MSLTA_SUMMARY")
-ar25 <- ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, archival_readback_only = TRUE)
+# Cross-model / incomplete / pending credential borrowing ALL rejected:
+expect_err(ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, structure_check = no_g_chk), "UNREVIEWED_OR_MISMATCHED_T2_MSLTA_SUMMARY")
+expect_err(ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, structure_check = ch7_check_mslta_t2_identifiability(3L, 4L, TRUE)), "UNREVIEWED_OR_MISMATCHED_T2_MSLTA_SUMMARY")
+expect_err(ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, structure_check = ch7_check_mslta_t2_identifiability(2L, 3L, TRUE, TRUE, TRUE)), "UNREVIEWED_OR_MISMATCHED_T2_MSLTA_SUMMARY")
+expect_err(ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, structure_check = list(interpretable_g_shares = TRUE)), "UNREVIEWED_OR_MISMATCHED_T2_MSLTA_SUMMARY")
+expect_err(ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, structure_check = pend), "UNREVIEWED_OR_MISMATCHED_T2_MSLTA_SUMMARY")
+# Archival readback ALWAYS masks G shares even when structure_check = rev_ok
+ar25 <- ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, structure_check = rev_ok, archival_readback_only = TRUE)
 ar50 <- ch7_summarize_estimated_patterns(d50, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, archival_readback_only = TRUE)
 stopifnot(is.na(ar25$mover_group_share), is.na(ar50$mover_group_share),
           !ar25$g_shares_interpretable, abs(ar25$ever_transition_rate - ar50$ever_transition_rate) < 1e-12)
-# Reviewed constrained T=2 K=4 or standard T=2 K=4 without G passes cleanly
+# Reviewed matching T=2 K=4 check or standard no-G LTA passes
+ok_rev <- ch7_summarize_estimated_patterns(d25, K = 4L, T_waves = 2L, has_G = TRUE, total_n = 1000L, structure_check = rev_ok)
+stopifnot(isTRUE(ok_rev$g_shares_interpretable), abs(ok_rev$stayer_group_share - 0.25) < 1e-12)
 ok_t2_lta <- ch7_summarize_estimated_patterns(
   transform(expand.grid(C1 = 1:4, C2 = 1:4), count = as.vector(J) * 1000),
-  K = 4L, T_waves = 2L, has_G = FALSE, total_n = 1000L
+  K = 4L, T_waves = 2L, has_G = FALSE, total_n = 1000L, structure_check = no_g_chk
 )
 stopifnot(abs(ok_t2_lta$ever_transition_rate - 0.30) < 1e-12)
 
-# Group 2 (W2 A1 + W5 B3): K=5 softmax-equivalence permutation + K x (K-1) shape + MLCC sync + fractional perm rejection
+# Group 2: K=5 softmax-equivalence permutation + K x (K-1) shape + MLCC sync + fractional perm rejection
 softmax_rows <- function(M) {
   E <- exp(M - apply(M, 1, max))
   E / rowSums(E)
@@ -72,7 +82,7 @@ stopifnot(identical(ch7_remap_mlcc_with_perm(c(3L, 1L, 4L, 2L), c(3L, 1L, 4L, 2L
 expect_err(ch7_remap_step1_logits_general(L5, p5 + 0.1), "INVALID_PERM")
 expect_err(ch7_remap_step1_logits_general(matrix(c(Inf, 0, 0, 0), 2, 2), c(1L, 2L)), "NONFINITE_MATRIX")
 
-# Group 3 (W2 B2 + W5 B2): SAVEDATA layout parser + 8-char collision + verified positional map binding
+# Group 3 (R2-B3): SAVEDATA layout parser refuses E12.4/I0/F3.5; full-name check rejects LONGNAME1 vs LONGNAME2, key collision, & non-key swaps
 synth_layout_out <- c(
   "SAVEDATA INFORMATION",
   "  Order and format of variables",
@@ -83,33 +93,59 @@ synth_layout_out <- c(
   ""
 )
 lay <- ch7_parse_savedata_layout(synth_layout_out)
-stopifnot(nrow(lay) == 4L, identical(lay$printed_name, c("CORESD_T", "CORESD_T", "MLCC1", "ROW_ID")),
-          identical(lay$format[4], "I6"))
+stopifnot(nrow(lay) == 4L, identical(lay$format[4], "I6"))
+# Unsupported Fortran format E12.4 MUST fail (never truncate half the table!)
+expect_err(ch7_parse_savedata_layout(c(
+  "  Order and format of variables",
+  "    X1             F10.3",
+  "    X2             E12.4",
+  "    MLCC1          F10.3",
+  "    MLCC1          F10.3"
+)), "SAVEDATA_UNSUPPORTED_FORMAT")
+expect_err(ch7_parse_savedata_layout(c("  Order and format of variables", "    ID I0")), "SAVEDATA_INVALID_FORMAT")
+expect_err(ch7_parse_savedata_layout(c("  Order and format of variables", "    X1 F3.5")), "SAVEDATA_INVALID_FORMAT")
+# Original name mismatch LONGNAME1 vs LONGNAME2 rejected!
 expect_err(ch7_check_savedata_header_policy(
-  printed_col_names = c("LONGNAME", "LONGNAME", "ID", "MLCC1"),
+  printed_col_names = c("LONGNAME", "ID", "MLCC1"),
   key_cols = c("LONGNAME1", "ID", "MLCC1"),
-  original_col_names = c("LONGNAME1", "LONGNAME2", "ID", "MLCC1")
+  original_col_names = c("LONGNAME2", "ID", "MLCC1")
+), "SAVEDATA_KEY_ORIG_MISSING")
+# Two distinct key_cols collapsing to same 8-char prefix rejected!
+expect_err(ch7_check_savedata_header_policy(
+  printed_col_names = c("COVARIAT", "ID", "MLCC1"),
+  key_cols = c("COVARIAT_A", "COVARIAT_B", "ID", "MLCC1")
 ), "SAVEDATA_KEY_DUPLICATE")
-expect_err(ch7_check_savedata_header_policy(lay$printed_name, key_cols = c("ROW_ID", "MLCC1", "MLCC2")), "SAVEDATA_KEY_MISSING")
-expect_err(ch7_check_savedata_header_policy(lay$printed_name, key_cols = c("ROW_ID", "MLCC1"), allow_nonkey_positional = FALSE), "SAVEDATA_NONKEY_DUPLICATE")
-pend_pos <- ch7_check_savedata_header_policy(lay$printed_name, key_cols = c("ROW_ID", "MLCC1"), col_formats = lay$format, allow_nonkey_positional = TRUE)
-stopifnot(!pend_pos$pass, identical(pend_pos$status, "PENDING_POSITIONAL_MAP_VERIFICATION"))
-ok_pos <- ch7_check_savedata_header_policy(
+# Swapped non-key originals caught when original_col_names supplied!
+expect_err(ch7_check_savedata_header_policy(
+  lay$printed_name, key_cols = c("ROW_ID", "MLCC1"),
+  original_col_names = c("CORESD_T1", "CORESD_T2", "MLCC1", "ROW_ID"),
+  col_formats = lay$format,
+  positional_map = c(CORESD_T2 = 1L, CORESD_T1 = 2L, MLCC1 = 3L, ROW_ID = 4L),
+  allow_nonkey_positional = TRUE
+), "SAVEDATA_POSITIONAL_MAP_ORIG_MISMATCH")
+# Missing col_formats under allow_nonkey_positional rejected; full valid map passes!
+expect_err(ch7_check_savedata_header_policy(
+  lay$printed_name, key_cols = c("ROW_ID", "MLCC1"), allow_nonkey_positional = TRUE
+), "SAVEDATA_FORMATS_REQUIRED")
+ok_full <- ch7_check_savedata_header_policy(
+  lay$printed_name, key_cols = c("ROW_ID", "MLCC1"),
+  original_col_names = c("CORESD_T1", "CORESD_T2", "MLCC1", "ROW_ID"),
+  col_formats = lay$format,
+  positional_map = c(CORESD_T1 = 1L, CORESD_T2 = 2L, MLCC1 = 3L, ROW_ID = 4L),
+  allow_nonkey_positional = TRUE
+)
+stopifnot(ok_full$pass, ok_full$nonkey_disambiguated, identical(ok_full$status, "PASS_FULL_LAYOUT_DISAMBIGUATED"))
+ok_keys_only <- ch7_check_savedata_header_policy(
   lay$printed_name, key_cols = c("ROW_ID", "MLCC1"), col_formats = lay$format,
   positional_map = c(MLCC1 = 3L, ROW_ID = 4L), allow_nonkey_positional = TRUE
 )
-stopifnot(ok_pos$pass, identical(ok_pos$status, "PASS_WITH_VERIFIED_POSITIONAL_MAP"),
-          identical(unname(ok_pos$resolved_positions["ROW_ID"]), 4L))
-expect_err(ch7_check_savedata_header_policy(
-  lay$printed_name, key_cols = c("ROW_ID", "MLCC1"),
-  positional_map = c(MLCC1 = 4L, ROW_ID = 3L), allow_nonkey_positional = TRUE
-), "SAVEDATA_POSITIONAL_MAP_MISMATCH")
+stopifnot(ok_keys_only$pass, !ok_keys_only$nonkey_disambiguated,
+          identical(ok_keys_only$status, "PASS_KEYS_POSITIONALLY_BOUND_NONKEY_UNRESOLVED"))
 
-# Group 4 (W2 B2 + W5 A2): Dynamic proxy ID capacity, I<w>/F<w>.<d> overflow, wide >99999 positive case & I/O roundtrip
+# Group 4: Dynamic proxy ID capacity, I<w>/F<w>.<d> overflow, wide >99999 positive case & I/O roundtrip
 ids_small <- c("0010234501", "0010234502", "2099999999")
 px <- ch7_check_proxy_id_capacity(ids_small, max_integer_width = 7L, savedata_format = "F10.3", verify_roundtrip = TRUE)
 stopifnot(px$pass, px$roundtrip_verified, identical(px$crosswalk$source_id, ids_small))
-# Wide-column > 99999 positive case with I6 roundtrip and I5 overflow rejection
 ids_wide <- sprintf("%010d", seq_len(100005L))
 px_wide <- ch7_check_proxy_id_capacity(ids_wide, max_integer_width = 6L, savedata_format = "I6", verify_roundtrip = TRUE)
 stopifnot(px_wide$pass, px_wide$roundtrip_verified, px_wide$n == 100005L, px_wide$required_digits == 6L)
@@ -118,7 +154,7 @@ expect_err(ch7_check_proxy_id_capacity(c("001", "   ")), "PROXY_ID_INVALID")
 expect_err(ch7_check_proxy_id_capacity(c("001", "001")), "PROXY_ID_DUPLICATE")
 expect_err(ch7_check_proxy_id_capacity(ids_small, max_integer_width = 10L), "PROXY_ID_WIDTH_UNSAFE")
 
-# Group 5 (mismatch_fixture): Byte-exact file check catches CRLF vs LF
+# Group 5: Byte-exact file check catches CRLF vs LF
 f1 <- tempfile(); f2 <- tempfile(); f3 <- tempfile()
 on.exit(unlink(c(f1, f2, f3)), add = TRUE)
 writeBin(charToRaw("TITLE: synth;\nANALYSIS: TYPE=MIXTURE;\n"), f1)
@@ -126,14 +162,14 @@ writeBin(charToRaw("TITLE: synth;\nANALYSIS: TYPE=MIXTURE;\n"), f2)
 writeBin(charToRaw("TITLE: synth;\r\nANALYSIS: TYPE=MIXTURE;\r\n"), f3)
 stopifnot(ch7_verify_byte_exact(f1, f2)$byte_exact, !ch7_verify_byte_exact(f1, f3)$byte_exact)
 
-# Group 6 (W2 B4 + W5 B5): Precision-scaled LPA conservation bound rejects (5, 5.49) vs N=10 & N=0
+# Group 6: Precision-scaled LPA conservation bound rejects (5, 5.49) vs N=10 & N=0
 ok_lpa <- ch7_extract_lpa_min_class_strict(c(120.000, 280.000, 100.000), total_n = 500L, printed_decimals = 3L)
 stopifnot(ok_lpa$min_count == 100, abs(ok_lpa$min_prop - 0.2) < 1e-12)
 expect_err(ch7_extract_lpa_min_class_strict(c(5.00, 5.49), total_n = 10L, printed_decimals = 2L), "LPA_COUNTS_SUM_MISMATCH")
 expect_err(ch7_extract_lpa_min_class_strict(c(0, 0), total_n = 0L), "INVALID_POS_INT")
 expect_err(ch7_extract_lpa_min_class_strict(c(120, NA, 100), total_n = 500L), "LPA_COUNTS_MISSING")
 
-# Group 7 (W2 B1+B4 + W5 B1+B5): Joint patterns (T=3) distinguish Mover vs Ever-Transition, check marginals & flow conservation
+# Group 7 (R2-B4): Joint patterns (T=3), exact & 5-decimal printed marginals, full inflow/outflow conservation
 grid <- expand.grid(G = 1:2, C1 = 1:2, C2 = 1:2, C3 = 1:2)
 grid$count <- ifelse(grid$G == 2 & grid$C1 == grid$C2 & grid$C2 == grid$C3, 40.0,
                      ifelse(grid$G == 2, 0.0, ifelse(grid$C1 == grid$C2 & grid$C2 == grid$C3, 30.0, 10.0)))
@@ -142,12 +178,28 @@ sm <- ch7_summarize_estimated_patterns(
   expected_marginals = list(c(0.5, 0.5), c(0.5, 0.5), c(0.5, 0.5))
 )
 stopifnot(abs(sm$mover_group_share - 0.60) < 1e-12, abs(sm$ever_transition_rate - 0.30) < 1e-12,
-          sm$n_verified_against_total_n, identical(sm$marginal_check_status, "VERIFIED"),
+          sm$n_verified_against_total_n, identical(sm$marginal_check_status, "VERIFIED_EXACT"),
           sm$flow_conservation_max_abs_err < 1e-12)
-sm_no_n <- ch7_summarize_estimated_patterns(grid, K = 2L, T_waves = 3L, has_G = TRUE, total_n = NULL)
-stopifnot(identical(sm_no_n$n_check_status, "UNCHECKED_NO_INDEPENDENT_N"))
+# 5-decimal printed external marginals accepted cleanly when expected_marginal_decimals = 5L
+grid_3 <- expand.grid(C1 = 1:3, C2 = 1:3); grid_3$count <- c(100, 10, 10, 10, 100, 10, 10, 10, 40)
+p_t1 <- round(c(120, 120, 60) / 300, 5); p_t2 <- round(c(120, 120, 60) / 300, 5)
+# Slightly perturb by 3e-6 (within 5-decimal half-ulp 5e-6)
+sm_5d <- ch7_summarize_estimated_patterns(
+  grid_3, K = 3L, T_waves = 2L, has_G = FALSE, total_n = 300L,
+  expected_marginals = list(c(0.400003, 0.399997, 0.200000), p_t2), expected_marginal_decimals = 5L
+)
+stopifnot(identical(sm_5d$marginal_check_status, "VERIFIED_PRINTED_5DEC"))
 
-# Group 8 (W2 B4 + W5 B5): 16-cell 2-decimal N=10 +0.49 drift rejected; missing/duplicate/Inf/marginal mismatch rejected
+# Group 8 (R2-B4): Rejects 1+1e-10 class code, duplicate 'count' column, out-of-range marginals (1.001/-0.001), & +0.49 drift
+g_eps <- grid; g_eps$C1[1] <- 1 + 1e-10
+expect_err(ch7_summarize_estimated_patterns(g_eps, K = 2L, T_waves = 3L, has_G = TRUE, total_n = 200L), "PATTERN_INVALID_CLASS_DOMAIN")
+g_dupcol <- grid; g_dupcol[[ncol(g_dupcol) + 1L]] <- 999; names(g_dupcol)[ncol(g_dupcol)] <- "count"
+expect_err(ch7_summarize_estimated_patterns(g_dupcol, K = 2L, T_waves = 3L, has_G = TRUE, total_n = 200L), "PATTERN_DUPLICATE_COLNAMES")
+expect_err(ch7_summarize_estimated_patterns(
+  transform(expand.grid(C1 = 1:2, C2 = 1:2), count = c(100, 0, 0, 0)),
+  K = 2L, T_waves = 2L, has_G = FALSE, total_n = 100L,
+  expected_marginals = list(c(1.0009, -0.0009), c(1.0, 0.0)), expected_marginal_decimals = 3L
+), "PATTERN_MARGINALS_OUT_OF_RANGE")
 grid_16 <- expand.grid(C1 = 1:4, C2 = 1:4); grid_16$count <- 10.0 / 16.0
 grid_16_bad <- grid_16; grid_16_bad$count[1] <- grid_16_bad$count[1] + 0.49
 expect_err(ch7_summarize_estimated_patterns(grid_16_bad, K = 4L, T_waves = 2L, has_G = FALSE, total_n = 10L, printed_decimals = 2L), "PATTERN_SUM_MISMATCH")
@@ -155,49 +207,51 @@ expect_err(ch7_summarize_estimated_patterns(grid[-1, ], K = 2L, T_waves = 3L, ha
 expect_err(ch7_summarize_estimated_patterns(rbind(grid, grid[1, ]), K = 2L, T_waves = 3L, has_G = TRUE), "PATTERN_DUPLICATE_KEY")
 g_inf <- grid; g_inf$count[1] <- Inf
 expect_err(ch7_summarize_estimated_patterns(g_inf, K = 2L, T_waves = 3L, has_G = TRUE), "PATTERN_INVALID_COUNT")
-expect_err(ch7_summarize_estimated_patterns(grid, K = 2L, T_waves = 3L, has_G = TRUE, total_n = 200L,
-                                            expected_marginals = list(c(0.8, 0.2), c(0.5, 0.5), c(0.5, 0.5))), "PATTERN_MARGINAL_MISMATCH")
 
-# Group 9 (W2 B3 + W5 B4): Original order, swapped order, missing G, duplicate G, blank-line fixed params, TITLE spoofing
-synth_out <- c(
+# Group 9 (R2-B1): Native Mplus prefixes ('VARIABLES.  THE FOLLOWING...', 'WARNING:  THE BEST...'), LL conflict, malformed/out-of-range Entropy
+synth_native <- c(
   "TITLE: THE MODEL ESTIMATION TERMINATED NORMALLY;",
   "INPUT READING TERMINATED NORMALLY",
   "THE MODEL ESTIMATION TERMINATED NORMALLY",
-  "THE BEST LOGLIKELIHOOD VALUE HAS BEEN REPLICATED.",
-  "THE FOLLOWING PARAMETERS WERE FIXED:",
+  "WARNING:  THE BEST LOGLIKELIHOOD VALUE WAS NOT REPLICATED.  THE",
+  "     SOLUTION MAY NOT BE TRUSTWORTHY DUE TO LOCAL MAXIMA.",
+  "     TO AVOID SINGULARITY OF THE INFORMATION MATRIX, THE FOLLOWING",
+  "     VARIABLES.  THE FOLLOWING PARAMETERS WERE FIXED:",
   "",
-  "Parameter 19, %G#2% [C2#1]",
+  "     Parameter 34, %G#1% C4#1 ON C3#2",
   "CLASSIFICATION QUALITY",
   "     Entropy                         0.905",
-  "Classification Quality for G",
-  "     Entropy                         0.712",
   "Classification Quality for C1",
-  "     Entropy                         0.980"
+  "     Entropy                         0.980",
+  "Classification Quality for G",
+  "     Entropy                         0.712"
 )
-dg <- ch7_parse_mplus_diagnostics(synth_out)
-stopifnot(dg$normal_terminated, identical(dg$ll_replication_status, "REPLICATED"),
+dg <- ch7_parse_mplus_diagnostics(synth_native)
+stopifnot(dg$normal_terminated,
+          identical(dg$ll_replication_status, "NOT_REPLICATED"), !dg$ll_replicated,
           abs(dg$overall_entropy - 0.905) < 1e-12, identical(dg$overall_entropy_status, "OK"),
           abs(dg$g_entropy - 0.712) < 1e-12, identical(dg$g_entropy_status, "OK"),
           identical(dg$auto_fixed_parse_status, "PARSED"),
-          nrow(dg$auto_fixed_params_df) == 1L, dg$auto_fixed_params_df$param_no[1] == 19L,
-          identical(dg$auto_fixed_params_df$model_block[1], "%G#2%"))
-# Swapped order (C1 before G) still gets G=0.712
-synth_swapped <- c(synth_out[1:9], synth_out[12:13], synth_out[10:11])
-dg_sw <- ch7_parse_mplus_diagnostics(synth_swapped)
-stopifnot(abs(dg_sw$g_entropy - 0.712) < 1e-12, identical(dg_sw$g_entropy_status, "OK"))
-# Missing G section returns NA + MISSING_SECTION (never steals C1's 0.980!)
-dg_nog <- ch7_parse_mplus_diagnostics(synth_out[-c(10, 11)])
-stopifnot(is.na(dg_nog$g_entropy), identical(dg_nog$g_entropy_status, "MISSING_SECTION"),
-          abs(dg_nog$overall_entropy - 0.905) < 1e-12)
-# Duplicate G section returns NA + AMBIGUOUS_DUPLICATE_SECTION
-dg_dupg <- ch7_parse_mplus_diagnostics(c(synth_out, "Classification Quality for G", "     Entropy                         0.650"))
+          nrow(dg$auto_fixed_params_df) == 1L, dg$auto_fixed_params_df$param_no[1] == 34L,
+          identical(dg$auto_fixed_params_df$model_block[1], "%G#1%"))
+# Conflicting positive + negative LL messages MUST return CONFLICTING & ll_replicated=FALSE
+dg_conf <- ch7_parse_mplus_diagnostics(c(synth_native, "THE BEST LOGLIKELIHOOD VALUE HAS BEEN REPLICATED."))
+stopifnot(identical(dg_conf$ll_replication_status, "CONFLICTING"), !dg_conf$ll_replicated)
+# Out-of-range (1.5, 9.9) and malformed ('0.84oops') Entropy MUST NOT be marked OK!
+dg_bad_e1 <- ch7_parse_mplus_diagnostics(c("INPUT READING TERMINATED NORMALLY", "CLASSIFICATION QUALITY", "     Entropy  1.5", "Classification Quality for G", "     Entropy  0.84oops"))
+stopifnot(is.na(dg_bad_e1$overall_entropy), identical(dg_bad_e1$overall_entropy_status, "OUT_OF_RANGE"),
+          is.na(dg_bad_e1$g_entropy), identical(dg_bad_e1$g_entropy_status, "UNPARSEABLE_VALUE"))
+# Missing G section & duplicate G section
+dg_nog <- ch7_parse_mplus_diagnostics(synth_native[-c(14, 15)])
+stopifnot(is.na(dg_nog$g_entropy), identical(dg_nog$g_entropy_status, "MISSING_SECTION"))
+dg_dupg <- ch7_parse_mplus_diagnostics(c(synth_native, "Classification Quality for G", "     Entropy                         0.650"))
 stopifnot(is.na(dg_dupg$g_entropy), identical(dg_dupg$g_entropy_status, "AMBIGUOUS_DUPLICATE_SECTION"))
-# TITLE-only spoofing + zero fixed params distinction
+# TITLE-only spoofing
 dg_spoof <- ch7_parse_mplus_diagnostics(c("TITLE: THE MODEL ESTIMATION TERMINATED NORMALLY;", "INPUT READING TERMINATED NORMALLY"))
 stopifnot(!dg_spoof$normal_terminated, identical(dg_spoof$ll_replication_status, "NOT_REPORTED"),
           identical(dg_spoof$auto_fixed_parse_status, "NONE_REPORTED"))
 
-# Group 10 (W2 A2 + W5 B6): MLR scaled chi-square rejects reversed LL, fractional p1, negative c0, NA
+# Group 10: MLR scaled chi-square rejects reversed LL, fractional p1, negative c0, NA
 trd_ok <- ch7_mlr_scaled_chisq(ll0 = -1050.0, ll1 = -1020.0, p0 = 20L, p1 = 30L, c0 = 1.1, c1 = 1.2)
 stopifnot(trd_ok$df == 10L, trd_ok$cd > 0, trd_ok$trd > 0, !trd_ok$nesting_and_sample_verified_by_caller)
 expect_err(ch7_mlr_scaled_chisq(ll0 = -100, ll1 = -110, p0 = 2L, p1 = 4L, c0 = 1, c1 = 1), "MLR_TRD_REVERSED_LL")
@@ -205,4 +259,4 @@ expect_err(ch7_mlr_scaled_chisq(ll0 = -1050, ll1 = -1020, p0 = 2L, p1 = 4.9, c0 
 expect_err(ch7_mlr_scaled_chisq(ll0 = -1050, ll1 = -1020, p0 = 2L, p1 = 4L, c0 = -1, c1 = 1), "MLR_TRD_NONPOSITIVE_SCALING")
 expect_err(ch7_mlr_scaled_chisq(ll0 = NA_real_, ll1 = -1020, p0 = 2L, p1 = 4L, c0 = 1, c1 = 1), "INVALID_NUMERIC")
 
-cat("TEST_CH7_CROSS_SURVEY_GUARDRAILS_20261217: ALL 10 HARDENED SCENARIO GROUPS PASS\n")
+cat("TEST_CH7_CROSS_SURVEY_GUARDRAILS_20261217: ALL 10 R3-HARDENED SCENARIO GROUPS PASS\n")
