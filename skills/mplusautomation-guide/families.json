@@ -108,13 +108,25 @@
       "entry_functions": [
         "scripts/ch7_source_entry_20261111.R:ch7_source_entry",
         "scripts/ch7_step_chain_20261111.R:ch7_step3_from_step1",
-        "scripts/ch7_figures_20261111.R:ch7_profile_data"
+        "scripts/ch7_figures_20261111.R:ch7_profile_data",
+        "scripts/ch7_cross_survey_guardrails_20261217.R:ch7_check_mslta_t2_identifiability",
+        "scripts/ch7_cross_survey_guardrails_20261217.R:ch7_remap_step1_logits_general",
+        "scripts/ch7_cross_survey_guardrails_20261217.R:ch7_remap_mlcc_with_perm",
+        "scripts/ch7_cross_survey_guardrails_20261217.R:ch7_parse_savedata_layout",
+        "scripts/ch7_cross_survey_guardrails_20261217.R:ch7_check_savedata_header_policy",
+        "scripts/ch7_cross_survey_guardrails_20261217.R:ch7_check_proxy_id_capacity",
+        "scripts/ch7_cross_survey_guardrails_20261217.R:ch7_verify_byte_exact",
+        "scripts/ch7_cross_survey_guardrails_20261217.R:ch7_extract_lpa_min_class_strict",
+        "scripts/ch7_cross_survey_guardrails_20261217.R:ch7_summarize_estimated_patterns",
+        "scripts/ch7_cross_survey_guardrails_20261217.R:ch7_parse_mplus_diagnostics",
+        "scripts/ch7_cross_survey_guardrails_20261217.R:ch7_mlr_scaled_chisq"
       ],
       "config_example": "assets/ch7_source_example_20261111.R",
       "docs": [
         "references/chapter7-source-entry-20261111.md",
         "references/chapter7-step-chain-20261111.md",
-        "references/chapter7-model-figures-20261111.md"
+        "references/chapter7-model-figures-20261111.md",
+        "references/cross-survey-mslta-guardrails-20261217.md"
       ]
     }
   },
@@ -1025,7 +1037,8 @@
         "references/family-source-swap-contract.md",
         "references/chapter7-source-entry-20261111.md",
         "references/chapter7-step-chain-20261111.md",
-        "references/chapter7-model-figures-20261111.md"
+        "references/chapter7-model-figures-20261111.md",
+        "references/cross-survey-mslta-guardrails-20261217.md"
       ],
       "acceptance_doc": "references/chapter7-replay-map.md",
       "tests": [
@@ -1099,7 +1112,8 @@
         "references/family-source-swap-contract.md",
         "references/chapter7-source-entry-20261111.md",
         "references/chapter7-step-chain-20261111.md",
-        "references/chapter7-model-figures-20261111.md"
+        "references/chapter7-model-figures-20261111.md",
+        "references/cross-survey-mslta-guardrails-20261217.md"
       ],
       "acceptance_doc": "references/chapter7-replay-map.md",
       "tests": [
@@ -1177,7 +1191,8 @@
         "references/family-source-swap-contract.md",
         "references/chapter7-source-entry-20261111.md",
         "references/chapter7-step-chain-20261111.md",
-        "references/chapter7-model-figures-20261111.md"
+        "references/chapter7-model-figures-20261111.md",
+        "references/cross-survey-mslta-guardrails-20261217.md"
       ],
       "acceptance_doc": "references/ms-lta-workflow.md",
       "tests": [
