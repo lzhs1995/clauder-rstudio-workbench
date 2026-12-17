@@ -8,6 +8,7 @@ on:
       - skills/mplusautomation-guide/scripts/**
       - skills/mplusautomation-guide/assets/**
       - skills/mplusautomation-guide/families.json
+      - tests/test_mplus_ch7_cross_survey_guardrails_20261217.R
       - .github/workflows/mplus-guide-family-tests.yml
   push:
     branches: [main]
@@ -15,6 +16,7 @@ on:
       - skills/mplusautomation-guide/scripts/**
       - skills/mplusautomation-guide/assets/**
       - skills/mplusautomation-guide/families.json
+      - tests/test_mplus_ch7_cross_survey_guardrails_20261217.R
       - .github/workflows/mplus-guide-family-tests.yml
   workflow_dispatch:
 
@@ -54,6 +56,8 @@ jobs:
             any::flextable
             any::svglite
             any::tidyselect
+      - name: Cross-survey LPA, LTA and MS-LTA guardrails
+        run: Rscript --vanilla tests/test_mplus_ch7_cross_survey_guardrails_20261217.R
       - name: Registry-driven synthetic family contracts
         # 测试清单与平台限定（ci_os）都来自 families.json
         run: Rscript skills/mplusautomation-guide/scripts/run_family_ci_tests.R mplus-guide-family-tests.yml "${{ runner.temp }}/family-ci"
